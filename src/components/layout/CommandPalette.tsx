@@ -6,8 +6,10 @@ import {
   Code2,
   ExternalLink,
   FileCode2,
+  FileText,
   FolderGit2,
   HelpCircle,
+  Languages,
   Mail,
   Moon,
   Palette,
@@ -21,7 +23,7 @@ import {
 import { PALETTE_OPTIONS } from '@/constants/theme'
 import { useTheme } from '@/hooks/useTheme'
 import { useProjects } from '@/hooks/useProjects'
-import { PROFILE_DATA } from '@/data/profile'
+import { useLanguage } from '@/hooks/useLanguage'
 
 interface CommandItem {
   id: string
@@ -43,6 +45,7 @@ export function CommandPalette() {
     toggleMode,
     setPalette,
   } = useTheme()
+  const { language, toggleLanguage, profile, t } = useLanguage()
 
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -76,8 +79,8 @@ export function CommandPalette() {
     const baseCommands: CommandItem[] = [
       {
         id: 'nav-inicio',
-        group: '// navegacao',
-        label: 'Ir para Início (_inicio.tsx)',
+        group: t.commandPalette.navGroup,
+        label: t.commandPalette.goHome,
         hint: '~/portfolio/inicio',
         icon: <FileCode2 className="h-4 w-4 text-accent-400" />,
         action: () => {
@@ -88,24 +91,24 @@ export function CommandPalette() {
       },
       {
         id: 'nav-sobre',
-        group: '// navegacao',
-        label: 'Ir para Sobre & Filosofia',
+        group: t.commandPalette.navGroup,
+        label: t.commandPalette.goAbout,
         hint: '#sobre',
         icon: <User className="h-4 w-4 text-accent-400" />,
         action: () => goToSection('sobre'),
       },
       {
-        id: 'nav-skills',
-        group: '// navegacao',
-        label: 'Ir para Stack & Habilidades',
-        hint: '#skills',
+        id: 'nav-trilha',
+        group: t.commandPalette.navGroup,
+        label: t.commandPalette.goTrail,
+        hint: '#trilha',
         icon: <Code2 className="h-4 w-4 text-accent-400" />,
-        action: () => goToSection('skills'),
+        action: () => goToSection('trilha'),
       },
       {
         id: 'nav-portfolio',
-        group: '// navegacao',
-        label: 'Abrir Catálogo de Projetos (_projetos.ts)',
+        group: t.commandPalette.navGroup,
+        label: t.commandPalette.goPortfolio,
         hint: '/portfolio',
         icon: <FolderGit2 className="h-4 w-4 text-accent-400" />,
         action: () => {
@@ -114,9 +117,20 @@ export function CommandPalette() {
         },
       },
       {
+        id: 'nav-curriculo',
+        group: t.commandPalette.navGroup,
+        label: t.commandPalette.goResume,
+        hint: '/curriculo',
+        icon: <FileText className="h-4 w-4 text-accent-400" />,
+        action: () => {
+          closeCommandPalette()
+          navigate('/curriculo')
+        },
+      },
+      {
         id: 'nav-contato',
-        group: '// navegacao',
-        label: 'Entrar em Contato / Contratar (_contato.sh)',
+        group: t.commandPalette.navGroup,
+        label: t.commandPalette.goContact,
         hint: '/contato',
         icon: <Mail className="h-4 w-4 text-accent-400" />,
         action: () => {
@@ -125,10 +139,24 @@ export function CommandPalette() {
         },
       },
       {
+        id: 'lang-toggle',
+        group: t.commandPalette.themeGroup,
+        label: t.commandPalette.toggleLanguage,
+        hint: `lang: ${language.toUpperCase()}`,
+        icon: <Languages className="h-4 w-4 text-accent-400" />,
+        action: () => {
+          toggleLanguage()
+          closeCommandPalette()
+        },
+      },
+      {
         id: 'theme-toggle-mode',
-        group: '// aparencia_e_temas',
-        label: mode === 'dark' ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro',
-        hint: `atual: ${mode === 'dark' ? 'escuro' : 'claro'}`,
+        group: t.commandPalette.themeGroup,
+        label:
+          mode === 'dark'
+            ? t.commandPalette.toggleModeLight
+            : t.commandPalette.toggleModeDark,
+        hint: `${t.commandPalette.currentMode}: ${mode === 'dark' ? t.commandPalette.modeDark : t.commandPalette.modeLight}`,
         icon:
           mode === 'dark' ? (
             <Sun className="h-4 w-4 text-accent-400" />
@@ -142,9 +170,9 @@ export function CommandPalette() {
       },
       ...PALETTE_OPTIONS.map((opt) => ({
         id: `palette-${opt.id}`,
-        group: '// aparencia_e_temas',
-        label: `Ativar paleta: ${opt.label}`,
-        hint: palette === opt.id ? 'ativa' : opt.codeLabel,
+        group: t.commandPalette.themeGroup,
+        label: `${t.commandPalette.activatePalette}: ${opt.label}`,
+        hint: palette === opt.id ? t.commandPalette.activeLabel : opt.codeLabel,
         icon: <Palette className="h-4 w-4 text-accent-400" />,
         action: () => {
           setPalette(opt.id)
@@ -153,8 +181,8 @@ export function CommandPalette() {
       })),
       ...projects.map((project) => ({
         id: `proj-${project.id}`,
-        group: '// projetos_publicados',
-        label: `Abrir projeto: ${project.title}`,
+        group: t.commandPalette.projectsGroup,
+        label: `${t.commandPalette.openProject}: ${project.title}`,
         hint: `/portfolio/${project.slug}`,
         icon: <Sparkles className="h-4 w-4 text-accent-400" />,
         action: () => {
@@ -164,31 +192,31 @@ export function CommandPalette() {
       })),
       {
         id: 'ext-github',
-        group: '// links_externos',
-        label: 'Abrir GitHub (@A-jota07)',
+        group: t.commandPalette.linksGroup,
+        label: t.commandPalette.openGithub,
         hint: 'github.com',
         icon: <ExternalLink className="h-4 w-4 text-accent-400" />,
         action: () => {
-          window.open(PROFILE_DATA.githubUrl, '_blank', 'noopener,noreferrer')
+          window.open(profile.githubUrl, '_blank', 'noopener,noreferrer')
           closeCommandPalette()
         },
       },
       {
         id: 'ext-linkedin',
-        group: '// links_externos',
-        label: 'Abrir LinkedIn',
+        group: t.commandPalette.linksGroup,
+        label: t.commandPalette.openLinkedin,
         hint: 'linkedin.com',
         icon: <ExternalLink className="h-4 w-4 text-accent-400" />,
         action: () => {
-          window.open(PROFILE_DATA.linkedinUrl, '_blank', 'noopener,noreferrer')
+          window.open(profile.linkedinUrl, '_blank', 'noopener,noreferrer')
           closeCommandPalette()
         },
       },
       {
         id: 'cmd-help',
-        group: '// terminal_easter_egg',
-        label: 'Executar comando: help (ou digite help, whoami, skills, contato)',
-        hint: 'terminal interativo',
+        group: t.commandPalette.easterGroup,
+        label: t.commandPalette.runHelp,
+        hint: t.commandPalette.interactiveHint,
         icon: <HelpCircle className="h-4 w-4 text-accent-400" />,
         action: () => {
           setQuery('help')
@@ -198,42 +226,72 @@ export function CommandPalette() {
 
     return baseCommands
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, palette, projects, navigate, closeCommandPalette, toggleMode, setPalette])
+  }, [
+    mode,
+    palette,
+    projects,
+    language,
+    profile,
+    t,
+    navigate,
+    closeCommandPalette,
+    toggleMode,
+    toggleLanguage,
+    setPalette,
+  ])
 
-  // Easter egg do terminal quando o usuário digita comandos clássicos
   useEffect(() => {
     const trimmed = query.trim().toLowerCase()
     if (trimmed === 'help' || trimmed === '--help' || trimmed === '?') {
-      setTerminalOutput([
-        '$ alexandre-cli --help',
-        'Comandos disponíveis no terminal interativo:',
-        '  help      → Exibe este guia de comandos',
-        '  whoami    → Resumo profissional e localização',
-        '  skills    → Lista as principais tecnologias que domino',
-        '  contato   → Exibe canais diretos para contratação',
-        '  clear     → Limpa a saída do terminal',
-      ])
-    } else if (trimmed === 'whoami') {
+      setTerminalOutput(
+        language === 'pt'
+          ? [
+              '$ alexandre-cli --help',
+              'Comandos disponíveis:',
+              '  help      → Exibe este guia',
+              '  whoami    → Carreira (Front-End, Back-End, Full-Stack, AI Engineer)',
+              '  trilha    → Projetos da trilha (Rapid Screening, Knowledge, HD Control)',
+              '  contato   → Canais diretos para contratação',
+              '  clear     → Limpa a saída do terminal',
+            ]
+          : [
+              '$ alexandre-cli --help',
+              'Available commands:',
+              '  help      → Show this guide',
+              '  whoami    → Roles (Front-End, Back-End, Full-Stack, AI Engineer)',
+              '  trail     → Learning trail projects (Rapid Screening, Knowledge, HD Control)',
+              '  contact   → Direct hiring channels',
+              '  clear     → Clear terminal output',
+            ],
+      )
+    } else if (trimmed === 'whoami' || trimmed === 'career' || trimmed === 'carreira') {
       setTerminalOutput([
         '$ whoami',
-        `${PROFILE_DATA.fullName}`,
-        `${PROFILE_DATA.role} · ${PROFILE_DATA.location} (${PROFILE_DATA.availability})`,
-        `${PROFILE_DATA.yearsOfExperience}+ anos de experiência prática construindo aplicações Full Stack.`,
+        profile.fullName,
+        'Front-End Developer · Back-End Developer · Full-Stack Developer · AI Engineer',
+        `${profile.location} (${profile.availability})`,
       ])
-    } else if (trimmed === 'skills' || trimmed === 'stack') {
+    } else if (
+      trimmed === 'trilha' ||
+      trimmed === 'trail' ||
+      trimmed === 'skills' ||
+      trimmed === 'stack'
+    ) {
       setTerminalOutput([
-        '$ cat ~/portfolio/skills.json',
-        'Front-end : React 19, TypeScript, Tailwind CSS v4, Framer Motion, Vue.js',
-        'Back-end  : Node.js, Express 5, Python, C, Java (Iniciando), JWT, Zod',
-        'Database  : PostgreSQL, SQL, Docker, Git, Deploy Vercel & Render',
+        '$ cat ~/portfolio/learning-trail.json',
+        '01. Python & Django Foundations (agendas-django)',
+        '02. Knowledge Full-Stack (Vue + Node.js + PostgreSQL + MongoDB)',
+        '03. Chronos Pomodoro (React + TypeScript + Vite)',
+        '04. HD Control Studio (Python + Gemini AI) & MCHOSE (C + GTK3)',
+        '05. Rapid Screening (Go Serverless + React + Leaflet + GPS)',
       ])
-    } else if (trimmed === 'contato' || trimmed === 'hire') {
+    } else if (trimmed === 'contato' || trimmed === 'contact' || trimmed === 'hire') {
       setTerminalOutput([
-        '$ ./contratar.sh',
-        `E-mail   : ${PROFILE_DATA.email}`,
-        `LinkedIn : ${PROFILE_DATA.linkedinUrl}`,
-        `GitHub   : ${PROFILE_DATA.githubUrl}`,
-        'Status   : Disponível para trabalho.',
+        '$ ./hire.sh',
+        `E-mail   : ${profile.email}`,
+        `LinkedIn : ${profile.linkedinUrl}`,
+        `GitHub   : ${profile.githubUrl}`,
+        `Status   : ${profile.availability}`,
       ])
     } else if (trimmed === 'clear') {
       setQuery('')
@@ -241,7 +299,7 @@ export function CommandPalette() {
     } else {
       setTerminalOutput(null)
     }
-  }, [query])
+  }, [query, language, profile])
 
   const filteredCommands = useMemo(() => {
     if (!query.trim()) return commands
@@ -281,12 +339,11 @@ export function CommandPalette() {
     <AnimatePresence>
       {isCommandOpen && (
         <div
-          className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-20 sm:pt-28"
+          className="fixed inset-0 z-[80] flex items-start justify-center px-4 pt-16 sm:pt-28"
           role="dialog"
           aria-modal="true"
-          aria-label="Paleta de comandos do portfólio"
+          aria-label={t.commandPalette.ariaLabel}
         >
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -296,7 +353,6 @@ export function CommandPalette() {
             className="fixed inset-0 bg-black/60 backdrop-blur-sm"
           />
 
-          {/* Janela de Comando estilo IDE */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: -16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -304,20 +360,18 @@ export function CommandPalette() {
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="glass-panel relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl shadow-elevated"
           >
-            {/* Header da janela */}
             <div className="flex items-center justify-between border-b border-surface-200/80 bg-surface-100/70 px-4 py-2.5 font-mono text-xs text-surface-500">
               <div className="flex items-center gap-2">
                 <Terminal className="h-3.5 w-3.5 text-accent-400" />
-                <span>~/portfolio — paleta_de_comandos</span>
+                <span>{t.commandPalette.windowTitle}</span>
               </div>
-              <span className="text-[11px] text-surface-400">
-                Digite <code className="text-accent-400">help</code> para modo terminal
+              <span className="hidden text-[11px] text-surface-400 sm:inline">
+                {t.commandPalette.hintHelp}
               </span>
             </div>
 
-            {/* Campo de busca */}
             <div className="flex items-center gap-3 border-b border-surface-200/80 px-4 py-3.5">
-              <Search className="h-4 w-4 text-accent-400 shrink-0" />
+              <Search className="h-4 w-4 shrink-0 text-accent-400" />
               <input
                 ref={inputRef}
                 type="text"
@@ -333,14 +387,14 @@ export function CommandPalette() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Buscar seção, projeto, paleta ou comando (ex: help, whoami)..."
+                placeholder={t.commandPalette.placeholder}
                 className="w-full bg-transparent font-mono text-sm text-surface-900 placeholder-surface-400 outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  aria-label="Limpar busca"
+                  aria-label={t.commandPalette.clearSearchAria}
                   className="rounded-lg p-1 text-surface-400 hover:bg-surface-200 hover:text-surface-800 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
@@ -355,7 +409,6 @@ export function CommandPalette() {
               </button>
             </div>
 
-            {/* Saída Easter Egg do Terminal */}
             {terminalOutput && (
               <div className="border-b border-surface-200/80 bg-surface-50/90 p-4 font-mono text-xs leading-relaxed text-surface-700">
                 {terminalOutput.map((line, idx) => (
@@ -373,16 +426,15 @@ export function CommandPalette() {
               </div>
             )}
 
-            {/* Lista de comandos */}
             <div
               id="command-palette-results"
               role="listbox"
-              aria-label="Resultados de comandos"
+              aria-label={t.commandPalette.ariaLabel}
               className="max-h-[55vh] overflow-y-auto p-2"
             >
               {filteredCommands.length === 0 ? (
                 <div className="py-10 text-center font-mono text-xs text-surface-500">
-                  Nenhum comando encontrado para "{query}". Tente digitar{' '}
+                  {t.commandPalette.noResults} &ldquo;{query}&rdquo;. {t.commandPalette.tryHelp}{' '}
                   <button
                     type="button"
                     onClick={() => setQuery('help')}
@@ -427,7 +479,7 @@ export function CommandPalette() {
                             </span>
                           </div>
                           <div className="flex shrink-0 items-center gap-2 font-mono text-xs text-surface-400">
-                            <span>{cmd.hint}</span>
+                            <span className="hidden sm:inline">{cmd.hint}</span>
                             <ArrowRight
                               className={`h-3.5 w-3.5 transition-transform ${
                                 isSelected
@@ -444,14 +496,13 @@ export function CommandPalette() {
               )}
             </div>
 
-            {/* Rodapé de dicas */}
             <div className="flex items-center justify-between border-t border-surface-200/80 bg-surface-100/50 px-4 py-2 font-mono text-[11px] text-surface-400">
               <div className="flex items-center gap-3">
-                <span>↑↓ navegar</span>
-                <span>↵ executar</span>
-                <span>esc fechar</span>
+                <span>↑↓ {t.commandPalette.footerNav}</span>
+                <span>↵ {t.commandPalette.footerExec}</span>
+                <span>esc {t.commandPalette.footerClose}</span>
               </div>
-              <span>alexandre-ide v2.0</span>
+              <span>alexandre-ide v2.1</span>
             </div>
           </motion.div>
         </div>

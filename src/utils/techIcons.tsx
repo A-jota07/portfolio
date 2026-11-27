@@ -198,6 +198,24 @@ const techIcons: Record<string, React.ReactNode> = {
   django: (
     <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#092E20] text-[8px] font-black text-white leading-none font-sans select-none">DJG</div>
   ),
+  c: (
+    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#A8B9CC] text-[8px] font-black text-[#0B1726] leading-none font-sans select-none">C</div>
+  ),
+  supabase: (
+    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#3ECF8E] text-[8px] font-black text-[#0B1726] leading-none font-sans select-none">SB</div>
+  ),
+  leaflet: (
+    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#199900] text-[8px] font-black text-white leading-none font-sans select-none">LF</div>
+  ),
+  express: (
+    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#2B2B2B] text-[8px] font-black text-white leading-none font-sans select-none">EX</div>
+  ),
+  ai: (
+    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-gradient-to-br from-[#4285F4] to-[#A855F7] text-[8px] font-black text-white leading-none font-sans select-none">AI</div>
+  ),
+  linux: (
+    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#1F2937] text-[8px] font-black text-[#FACC15] leading-none font-sans select-none">LNX</div>
+  ),
 }
 
 // Synonyms and normalizations map
@@ -271,6 +289,19 @@ const normalizedKeys: Record<string, string> = {
   springboot: 'springboot',
   spring: 'springboot',
   django: 'django',
+  c: 'c',
+  clang: 'c',
+  supabase: 'supabase',
+  leaflet: 'leaflet',
+  express: 'express',
+  expressjs: 'express',
+  ai: 'ai',
+  gemini: 'ai',
+  geminiai: 'ai',
+  llm: 'ai',
+  aiengineer: 'ai',
+  linux: 'linux',
+  gtk3: 'linux',
 }
 
 export function getTechIcon(techName: string): React.ReactNode {

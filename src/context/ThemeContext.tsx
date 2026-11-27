@@ -38,12 +38,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement
 
-    // Modo Dark/Light
-    if (mode === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
+    // Modo Dark/Light (html.light e html.dark são usados pelos tokens em index.css)
+    root.classList.remove('light', 'dark')
+    root.classList.add(mode)
+    root.setAttribute('data-theme', mode)
     localStorage.setItem(MODE_STORAGE_KEY, mode)
 
     // Paleta

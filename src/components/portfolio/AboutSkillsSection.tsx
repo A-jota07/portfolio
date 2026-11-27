@@ -1,14 +1,11 @@
-import { useMemo, useRef, useState } from 'react'
-import {
-  AnimatePresence,
-  motion,
-  useInView,
-  useReducedMotion,
-} from 'framer-motion'
+import { useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   BookOpen,
   Briefcase,
   Cpu,
+  ExternalLink,
+  GitBranch,
   GraduationCap,
   Layers,
   MapPin,
@@ -18,136 +15,239 @@ import {
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Card } from '@/components/ui/Card'
 import { getTechIcon } from '@/utils/techIcons'
-import { PROFILE_DATA, type SkillItem } from '@/data/profile'
+import { useLanguage } from '@/hooks/useLanguage'
+import type { LearningTrailItem } from '@/data/profile'
 
-function SkillProgressBar({
-  skill,
+function GithubMiniIcon() {
+  return (
+    <svg className="h-3.5 w-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
+    </svg>
+  )
+}
+
+function LearningTrailCard({
+  item,
+  index,
   prefersReducedMotion,
+  learningsLabel,
+  viewRepoLabel,
+  viewLiveLabel,
 }: {
-  skill: SkillItem
+  item: LearningTrailItem
+  index: number
   prefersReducedMotion: boolean
+  learningsLabel: string
+  viewRepoLabel: string
+  viewLiveLabel: string
 }) {
-  const barRef = useRef<HTMLDivElement>(null)
-  const isInView = useInView(barRef, { once: true, margin: '-40px' })
-
   return (
     <motion.div
       layout
-      ref={barRef}
-      initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.25 }}
-      className="bento-card flex flex-col justify-between rounded-2xl p-5"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-50px' }}
+      exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.25) }}
+      className="relative pl-8 sm:pl-12"
     >
-      <div>
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-surface-200 bg-surface-100">
-              {getTechIcon(skill.tagKey)}
+      {/* Marcador numérico na linha do tempo */}
+      <div
+        className={`absolute top-6 left-0 flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[10px] font-bold shadow-sm sm:h-8 sm:w-8 sm:text-xs ${
+          item.highlight
+            ? 'border-accent-400 bg-accent-500 text-white border-glow'
+            : 'border-accent-400/50 bg-surface-100 text-accent-400'
+        }`}
+        aria-hidden="true"
+      >
+        {item.step}
+      </div>
+
+      <Card
+        className={`p-5 sm:p-7 ${
+          item.highlight ? 'border-accent-400/40 ring-1 ring-accent-400/15' : ''
+        }`}
+      >
+        {/* Cabeçalho do marco */}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-400/30 bg-accent-500/10 px-3 py-0.5 font-mono text-[11px] font-semibold text-accent-400">
+              <GitBranch className="h-3 w-3" />
+              <span>{item.period}</span>
             </span>
-            <h3 className="font-display text-sm font-bold text-surface-900 sm:text-base">
-              {skill.name}
-            </h3>
+            <span
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+                item.originType === 'personal'
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                  : 'border-surface-300 bg-surface-100 text-surface-600'
+              }`}
+            >
+              {item.originLabel}
+            </span>
           </div>
-          <span className="font-mono text-xs font-bold text-accent-400">
-            {skill.level}%
+
+          <span className="rounded-lg border border-surface-200 bg-surface-100/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-surface-700">
+            {item.track}
           </span>
         </div>
 
-        <p className="mb-4 text-xs leading-relaxed text-surface-500">
-          {skill.description}
+        {/* Título e Subtítulo */}
+        <h3 className="font-display text-lg font-bold tracking-tight text-surface-900 sm:text-xl">
+          {item.title}
+        </h3>
+        <p className="mt-1 font-mono text-xs font-medium text-accent-400">
+          {item.subtitle}
         </p>
-      </div>
 
-      <div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-surface-200/80">
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: isInView ? `${skill.level}%` : 0 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { duration: 0.9, ease: [0.22, 1, 0.36, 1] }
-            }
-            className="h-full rounded-full bg-accent-gradient"
-          />
+        {/* História do projeto */}
+        <p className="mt-3 text-sm leading-relaxed text-surface-600">
+          {item.story}
+        </p>
+
+        {/* Principais aprendizados */}
+        <div className="mt-4 rounded-xl border border-surface-200/70 bg-surface-100/40 p-3.5 sm:p-4">
+          <p className="mb-2 font-mono text-[11px] font-semibold text-accent-400">
+            // {learningsLabel}
+          </p>
+          <ul className="space-y-1.5">
+            {item.learnings.map((learning) => (
+              <li
+                key={learning}
+                className="flex items-start gap-2 text-xs leading-relaxed text-surface-600 sm:text-sm"
+              >
+                <Sparkles className="mt-1 h-3 w-3 shrink-0 text-accent-400" />
+                <span>{learning}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-surface-400">
-          <span>{skill.category}</span>
-          <span>proficiência</span>
+
+        {/* Rodapé: Stack & Links GitHub / Demo */}
+        <div className="mt-5 flex flex-col justify-between gap-4 border-t border-surface-200/70 pt-4 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap gap-1.5">
+            {item.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-surface-200 bg-surface-100/80 px-2.5 py-1 font-mono text-[11px] font-medium text-surface-700"
+              >
+                {getTechIcon(tag)}
+                <span>{tag}</span>
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href={item.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-surface-200 bg-surface-100/90 px-3 py-1.5 font-mono text-xs font-medium text-surface-800 transition-colors hover:border-accent-400/50 hover:text-accent-400"
+            >
+              <GithubMiniIcon />
+              <span>{viewRepoLabel}</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+
+            {item.secondaryRepoUrl && (
+              <a
+                href={item.secondaryRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-surface-200 bg-surface-100/90 px-3 py-1.5 font-mono text-xs font-medium text-surface-700 transition-colors hover:border-accent-400/50 hover:text-accent-400"
+              >
+                <GithubMiniIcon />
+                <span>{item.secondaryRepoLabel || 'GitHub'}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+
+            {item.liveUrl && (
+              <a
+                href={item.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-accent-gradient inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 font-mono text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110"
+              >
+                <span>{viewLiveLabel}</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
         </div>
-      </div>
+      </Card>
     </motion.div>
   )
 }
 
 export function AboutSkillsSection() {
+  const { profile, t } = useLanguage()
   const prefersReducedMotion = Boolean(useReducedMotion())
-  const [selectedCategory, setSelectedCategory] = useState<string>('Todas')
+  const [selectedTrack, setSelectedTrack] = useState<string>('ALL')
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(PROFILE_DATA.skills.map((s) => s.category)))
-    return ['Todas', ...unique]
-  }, [])
+  const trackFilters = useMemo(() => {
+    const uniqueTracks = Array.from(
+      new Set(profile.learningTrail.map((item) => item.track)),
+    )
+    return ['ALL', ...uniqueTracks]
+  }, [profile.learningTrail])
 
-  const filteredSkills = useMemo(() => {
-    if (selectedCategory === 'Todas') return PROFILE_DATA.skills
-    return PROFILE_DATA.skills.filter((s) => s.category === selectedCategory)
-  }, [selectedCategory])
+  const filteredTrail = useMemo(() => {
+    if (selectedTrack === 'ALL') return profile.learningTrail
+    return profile.learningTrail.filter((item) => item.track === selectedTrack)
+  }, [profile.learningTrail, selectedTrack])
 
   return (
     <>
-      {/* SEÇÃO 1: SOBRE & FILOSOFIA (BENTO GRID) */}
+      {/* SEÇÃO 1: SOBRE, CARREIRA (EM INGLÊS) & FILOSOFIA */}
       <section
         id="sobre"
         data-section="sobre"
-        className="border-b border-surface-200/60 px-4 py-20 sm:px-6"
+        className="border-b border-surface-200/60 px-4 py-16 sm:px-6 md:py-20"
       >
         <div className="mx-auto max-w-6xl">
           <SectionHeading
-            codeComment="sobre_e_filosofia"
-            title="Engenharia de software com olhar de produto"
-            subtitle="Arquitetura limpa no back-end e interfaces de alto impacto visual no front-end."
+            codeComment={t.about.sectionComment}
+            title={t.about.sectionTitle}
+            subtitle={t.about.sectionSubtitle}
           />
 
-          {/* Bento Grid: 1 col mobile, 2 cols tablet, 3 cols desktop */}
+          {/* Bento Grid: Bio + Estudando Agora */}
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {/* Card Principal Bio (2 colunas no desktop) */}
             <Card className="p-6 sm:p-8 lg:col-span-2">
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 font-mono text-xs text-accent-400">
                   <Terminal className="h-4 w-4" />
-                  <span>cat ~/sobre_mim.md</span>
+                  <span>{t.about.aboutFile}</span>
                 </span>
                 <span className="rounded-full border border-surface-200 bg-surface-100 px-3 py-0.5 font-mono text-[11px] text-surface-500">
-                  {PROFILE_DATA.yearsOfExperience}+ anos de experiência
+                  {profile.yearsOfExperience}+ {t.about.yearsBadge}
                 </span>
               </div>
 
               <h3 className="font-display text-fluid-h3 mb-3 font-bold text-surface-900">
-                De {PROFILE_DATA.location} para projetos de alto nível
+                {t.about.fromLocationPrefix} {profile.location}{' '}
+                {t.about.fromLocationSuffix}
               </h3>
 
               <p className="mb-4 text-sm leading-relaxed text-surface-600 sm:text-base">
-                {PROFILE_DATA.bioShort}
+                {profile.bioShort}
               </p>
               <p className="text-sm leading-relaxed text-surface-500 sm:text-base">
-                {PROFILE_DATA.bioExtended}
+                {profile.bioExtended}
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-3 border-t border-surface-200/70 pt-5 font-mono text-xs text-surface-500">
+              <div className="mt-6 flex flex-wrap gap-2.5 border-t border-surface-200/70 pt-5 font-mono text-xs text-surface-500">
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-100 px-3 py-1.5">
                   <MapPin className="h-3.5 w-3.5 text-accent-400" />
-                  <span>{PROFILE_DATA.location}</span>
+                  <span>{profile.location}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-100 px-3 py-1.5">
                   <GraduationCap className="h-3.5 w-3.5 text-accent-400" />
-                  <span>Ciência da Computação</span>
+                  <span>{t.about.csTag}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-100 px-3 py-1.5">
                   <Layers className="h-3.5 w-3.5 text-accent-400" />
-                  <span>Full Stack (React · Node · Python)</span>
+                  <span>{t.about.careersTag}</span>
                 </span>
               </div>
             </Card>
@@ -156,15 +256,15 @@ export function AboutSkillsSection() {
             <Card className="p-6 sm:p-8">
               <div className="mb-4 flex items-center gap-2 font-mono text-xs text-accent-400">
                 <BookOpen className="h-4 w-4" />
-                <span>// estudando_agora</span>
+                <span>{t.about.studyingComment}</span>
               </div>
 
               <h3 className="font-display mb-4 text-lg font-bold text-surface-900">
-                Evolução Contínua
+                {t.about.studyingTitle}
               </h3>
 
               <div className="space-y-3.5">
-                {PROFILE_DATA.studyingNow.map((item) => (
+                {profile.studyingNow.map((item) => (
                   <div
                     key={item.topic}
                     className="rounded-xl border border-surface-200/80 bg-surface-100/50 p-3.5"
@@ -184,9 +284,53 @@ export function AboutSkillsSection() {
                 ))}
               </div>
             </Card>
+          </div>
 
-            {/* 3 Cards de Pilares / Filosofia */}
-            {PROFILE_DATA.philosophy.map((pillar) => (
+          {/* Carreira & Especialidades (Títulos sempre em inglês: Front-End, Back-End, Full-Stack, AI Engineer) */}
+          <div className="mt-10">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-xs font-semibold text-accent-400">
+                {t.about.careersHeadingComment}
+              </p>
+              <h3 className="font-display text-lg font-bold text-surface-900">
+                {t.about.careersHeadingTitle}
+              </h3>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {profile.careerTracks.map((career) => (
+                <Card key={career.id} className="flex flex-col justify-between p-5">
+                  <div>
+                    <p className="mb-1.5 font-mono text-[11px] font-semibold text-accent-400">
+                      {career.code}
+                    </p>
+                    <h4 className="font-display text-base font-bold text-surface-900 sm:text-lg">
+                      {career.title}
+                    </h4>
+                    <p className="mt-2 text-xs leading-relaxed text-surface-500">
+                      {career.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-surface-200/60 pt-3">
+                    {career.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="inline-flex items-center gap-1 rounded-md border border-surface-200 bg-surface-100/80 px-2 py-0.5 font-mono text-[10px] text-surface-700"
+                      >
+                        {getTechIcon(tech)}
+                        <span>{tech}</span>
+                      </span>
+                    ))}
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          {/* 3 Cards de Pilares / Filosofia */}
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {profile.philosophy.map((pillar) => (
               <Card key={pillar.code} className="p-6">
                 <p className="mb-2 font-mono text-xs font-semibold text-accent-400">
                   {pillar.code}
@@ -203,35 +347,36 @@ export function AboutSkillsSection() {
         </div>
       </section>
 
-      {/* SEÇÃO 2: SKILLS & PROFICIÊNCIA */}
+      {/* SEÇÃO 2: TRILHA DE APRENDIZADO & HISTÓRIA EM PROJETOS */}
       <section
-        id="skills"
-        data-section="skills"
-        className="border-b border-surface-200/60 px-4 py-20 sm:px-6"
+        id="trilha"
+        data-section="trilha"
+        className="border-b border-surface-200/60 px-4 py-16 sm:px-6 md:py-20"
       >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading
-              codeComment="stack_e_ferramentas"
-              title="Domínio Técnico & Ferramentas"
-              subtitle="Filtre por área de atuação para inspecionar minha stack principal."
+              codeComment={t.about.trailComment}
+              title={t.about.trailTitle}
+              subtitle={t.about.trailSubtitle}
             />
 
-            {/* Filtros por Categoria com Animação de Layout */}
+            {/* Filtros da Trilha por Frente de Atuação */}
             <div
               role="tablist"
-              aria-label="Filtrar habilidades por categoria"
-              className="mb-12 flex flex-wrap gap-2"
+              aria-label={t.about.filterAriaLabel}
+              className="mb-10 flex flex-wrap gap-2"
             >
-              {categories.map((category) => {
-                const active = selectedCategory === category
+              {trackFilters.map((track) => {
+                const active = selectedTrack === track
+                const label = track === 'ALL' ? t.about.filterAll : track
                 return (
                   <button
-                    key={category}
+                    key={track}
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setSelectedCategory(category)}
+                    onClick={() => setSelectedTrack(track)}
                     className={`relative min-h-[40px] rounded-xl px-3.5 py-2 font-mono text-xs font-medium transition-colors cursor-pointer ${
                       active
                         ? 'text-white'
@@ -240,29 +385,38 @@ export function AboutSkillsSection() {
                   >
                     {active && (
                       <motion.span
-                        layoutId="active-skill-filter"
+                        layoutId="active-trail-filter"
                         transition={{ type: 'spring', stiffness: 360, damping: 28 }}
                         className="bg-accent-gradient absolute inset-0 -z-10 rounded-xl shadow-sm"
                       />
                     )}
-                    <span>{category}</span>
+                    <span>{label}</span>
                   </button>
                 )
               })}
             </div>
           </div>
 
-          <motion.div layout className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Linha do Tempo Vertical da Trilha de Projetos */}
+          <div className="relative space-y-6">
+            <div
+              className="absolute top-6 bottom-6 left-3 w-px bg-gradient-to-b from-accent-400/60 via-surface-300 to-transparent sm:left-4"
+              aria-hidden="true"
+            />
             <AnimatePresence mode="popLayout">
-              {filteredSkills.map((skill) => (
-                <SkillProgressBar
-                  key={skill.name}
-                  skill={skill}
+              {filteredTrail.map((item, index) => (
+                <LearningTrailCard
+                  key={item.id}
+                  item={item}
+                  index={index}
                   prefersReducedMotion={prefersReducedMotion}
+                  learningsLabel={t.about.learningsLabel}
+                  viewRepoLabel={t.about.viewRepo}
+                  viewLiveLabel={t.about.viewLive}
                 />
               ))}
             </AnimatePresence>
-          </motion.div>
+          </div>
         </div>
       </section>
 
@@ -270,17 +424,17 @@ export function AboutSkillsSection() {
       <section
         id="trajetoria"
         data-section="trajetoria"
-        className="border-b border-surface-200/60 px-4 py-20 sm:px-6"
+        className="border-b border-surface-200/60 px-4 py-16 sm:px-6 md:py-20"
       >
         <div className="mx-auto max-w-6xl">
           <SectionHeading
-            codeComment="git_log_trajetoria"
-            title="Trajetória & Formação"
-            subtitle="Experiência prática construindo sistemas completos e base acadêmica em Ciência da Computação."
+            codeComment={t.about.trajectoryComment}
+            title={t.about.trajectoryTitle}
+            subtitle={t.about.trajectorySubtitle}
           />
 
           <div className="grid gap-6 md:grid-cols-2">
-            {PROFILE_DATA.timeline.map((item, index) => (
+            {profile.timeline.map((item, index) => (
               <Card key={item.role} className="p-6 sm:p-8">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-400/30 bg-accent-500/10 px-3 py-1 font-mono text-xs font-semibold text-accent-400">

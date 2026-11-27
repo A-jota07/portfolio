@@ -429,3 +429,33 @@ html.light {
   font-weight: 600;
   color: var(--surface-900);
 }
+
+/* ==========================================================================
+   MODO DE IMPRESSÃO / EXPORTAÇÃO PDF DO CURRÍCULO (/curriculo)
+   ========================================================================== */
+@media print {
+  .no-print,
+  .noise-overlay {
+    display: none !important;
+  }
+
+  body,
+  html {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .print-resume-sheet {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
+
+  .print-resume-sheet * {
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+}

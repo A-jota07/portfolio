@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, FolderGit2, Send } from 'lucide-react'
+import { ArrowRight, FolderGit2, Languages, Send } from 'lucide-react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Button } from '@/components/ui/Button'
 import { ProjectCard } from '@/components/portfolio/ProjectCard'
@@ -9,26 +9,28 @@ import { HeroSection } from '@/components/portfolio/HeroSection'
 import { AboutSkillsSection } from '@/components/portfolio/AboutSkillsSection'
 import { useProjects } from '@/hooks/useProjects'
 import { useTheme } from '@/hooks/useTheme'
-import { PROFILE_DATA } from '@/data/profile'
+import { useLanguage } from '@/hooks/useLanguage'
+import { useAutoTranslatedProjects } from '@/services/autoTranslateService'
 
 export function HomePage() {
-  const { projects } = useProjects()
+  const { projects: rawProjects } = useProjects()
   const { setActiveSection } = useTheme()
+  const { language, profile, t } = useLanguage()
+  const { projects, isTranslating } = useAutoTranslatedProjects(rawProjects, language)
   const prefersReducedMotion = Boolean(useReducedMotion())
-  const [selectedTag, setSelectedTag] = useState<string>('Todos')
+  const [selectedTag, setSelectedTag] = useState<string>('ALL')
 
-  // Categorias dinâmicas derivadas das tags reais cadastradas nos projetos
   const projectTags = useMemo(() => {
     const tagSet = new Set<string>()
     projects.forEach((p) => {
       p.tags.forEach((t) => tagSet.add(t))
     })
-    return ['Todos', ...Array.from(tagSet)]
+    return ['ALL', ...Array.from(tagSet)]
   }, [projects])
 
   const displayedProjects = useMemo(() => {
     const base =
-      selectedTag === 'Todos'
+      selectedTag === 'ALL'
         ? projects
         : projects.filter((p) => p.tags.includes(selectedTag))
 
@@ -69,24 +71,25 @@ export function HomePage() {
       <section
         id="projetos"
         data-section="projetos"
-        className="border-b border-surface-200/60 px-4 py-20 sm:px-6"
+        className="border-b border-surface-200/60 px-4 py-16 sm:px-6 md:py-20"
       >
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <SectionHeading
-              codeComment="projetos_em_producao"
-              title="Projetos & Cases Técnicos"
-              subtitle="Aplicações desenvolvidas com arquitetura pensada para escala, documentação em Markdown e código limpo."
+              codeComment={t.home.projectsComment}
+              title={t.home.projectsTitle}
+              subtitle={t.home.projectsSubtitle}
             />
 
             {projectTags.length > 1 && (
               <div
                 role="tablist"
-                aria-label="Filtrar projetos por tecnologia"
-                className="mb-12 flex flex-wrap gap-2"
+                aria-label={t.home.filterAriaLabel}
+                className="mb-10 flex flex-wrap gap-2"
               >
                 {projectTags.map((tag) => {
                   const active = selectedTag === tag
+                  const label = tag === 'ALL' ? t.home.allFilter : tag
                   return (
                     <button
                       key={tag}
@@ -107,7 +110,7 @@ export function HomePage() {
                           className="bg-accent-gradient absolute inset-0 -z-10 rounded-xl shadow-sm"
                         />
                       )}
-                      <span>{tag}</span>
+                      <span>{label}</span>
                     </button>
                   )
                 })}
@@ -115,9 +118,16 @@ export function HomePage() {
             )}
           </div>
 
+          {isTranslating && (
+            <div className="mb-6 inline-flex items-center gap-2 rounded-xl border border-accent-400/30 bg-accent-500/10 px-3 py-1.5 font-mono text-xs text-accent-400">
+              <Languages className="h-3.5 w-3.5 animate-pulse" />
+              <span>{t.home.translatingBadge}</span>
+            </div>
+          )}
+
           {displayedProjects.length === 0 ? (
             <div className="bento-card rounded-2xl p-12 text-center font-mono text-sm text-surface-500">
-              Nenhum projeto encontrado para o filtro "{selectedTag}".
+              {t.home.emptyFilter} &ldquo;{selectedTag === 'ALL' ? t.home.allFilter : selectedTag}&rdquo;.
             </div>
           ) : (
             <motion.div layout className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -139,7 +149,9 @@ export function HomePage() {
             <Link to="/portfolio">
               <Button variant="secondary">
                 <FolderGit2 className="h-4 w-4 text-accent-400" />
-                <span>Ver catálogo completo ({projects.length})</span>
+                <span>
+                  {t.home.viewFullCatalog} ({projects.length})
+                </span>
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
@@ -148,9 +160,9 @@ export function HomePage() {
       </section>
 
       {/* BANNER CTA FINAL PARA CONTRATAÇÃO */}
-      <section data-section="contato" className="px-4 py-20 sm:px-6">
+      <section data-section="contato" className="px-4 py-16 sm:px-6 md:py-20">
         <div className="mx-auto max-w-6xl">
-          <div className="bento-card relative overflow-hidden rounded-3xl p-8 sm:p-12">
+          <div className="bento-card relative overflow-hidden rounded-3xl p-6 sm:p-12">
             <div
               className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-40 blur-3xl"
               style={{ background: 'var(--accent-glow)' }}
@@ -159,17 +171,17 @@ export function HomePage() {
             <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl space-y-3">
                 <p className="font-mono text-xs font-semibold text-accent-400">
-                  // pronto_para_colaborar
+                  {t.home.ctaComment}
                 </p>
                 <h2 className="font-display text-fluid-h2 font-bold tracking-tight text-surface-900">
-                  Procurando um desenvolvedor com atenção aos detalhes?
+                  {t.home.ctaTitle}
                 </h2>
-                <p className="text-base leading-relaxed text-surface-600">
-                  Estou disponível para trabalho como{' '}
+                <p className="text-sm leading-relaxed text-surface-600 sm:text-base">
+                  {t.home.ctaPrefix}{' '}
                   <strong className="font-semibold text-surface-900">
-                    {PROFILE_DATA.role}
+                    {profile.role}
                   </strong>{' '}
-                  ou projetos sob demanda. Vamos conversar sobre como posso agregar ao seu time.
+                  {t.home.ctaSuffix}
                 </p>
               </div>
 
@@ -177,15 +189,15 @@ export function HomePage() {
                 <Link to="/contato">
                   <Button variant="primary">
                     <Send className="h-4 w-4" />
-                    <span>Iniciar Conversa</span>
+                    <span>{t.home.ctaStartChat}</span>
                   </Button>
                 </Link>
                 <a
-                  href={PROFILE_DATA.linkedinUrl}
+                  href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Button variant="secondary">Conectar no LinkedIn</Button>
+                  <Button variant="secondary">{t.home.ctaLinkedIn}</Button>
                 </a>
               </div>
             </div>

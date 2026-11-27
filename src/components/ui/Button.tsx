@@ -73,7 +73,7 @@ export function Button({
       {isLoading ? (
         <>
           <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Executando...</span>
+          <span>...</span>
         </>
       ) : (
         children

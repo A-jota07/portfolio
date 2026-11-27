@@ -8,9 +8,12 @@ import {
   Clock,
   ExternalLink,
   FileCode2,
+  Languages,
   ListTree,
 } from 'lucide-react'
 import { useProjects } from '@/hooks/useProjects'
+import { useLanguage } from '@/hooks/useLanguage'
+import { useAutoTranslatedProject } from '@/services/autoTranslateService'
 import { MarkdownRenderer } from '@/components/portfolio/MarkdownRenderer'
 import { slugifyHeading } from '@/utils/slugify'
 import { Button } from '@/components/ui/Button'
@@ -64,8 +67,10 @@ function GithubIcon({ className = 'h-4 w-4' }: { className?: string }) {
 export function ProjectDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const { projects, getBySlug } = useProjects()
+  const { language, t } = useLanguage()
   const prefersReducedMotion = Boolean(useReducedMotion())
-  const project = slug ? getBySlug(slug) : undefined
+  const rawProject = slug ? getBySlug(slug) : undefined
+  const { project, isTranslating } = useAutoTranslatedProject(rawProject, language)
 
   const { prevProject, nextProject } = useMemo(() => {
     if (!project || projects.length <= 1) {
@@ -92,12 +97,14 @@ export function ProjectDetailPage() {
   if (!project) {
     return (
       <section className="flex min-h-[60vh] flex-col items-center justify-center px-6 py-20 text-center">
-        <p className="mb-2 font-mono text-xs text-accent-400">// erro_404</p>
+        <p className="mb-2 font-mono text-xs text-accent-400">
+          {t.projectDetail.notFoundCode}
+        </p>
         <h1 className="font-display mb-4 text-2xl font-bold text-surface-900">
-          Projeto não encontrado
+          {t.projectDetail.notFoundTitle}
         </h1>
         <Link to="/portfolio">
-          <Button variant="secondary">Voltar ao portfólio</Button>
+          <Button variant="secondary">{t.projectDetail.backToPortfolio}</Button>
         </Link>
       </section>
     )
@@ -118,22 +125,33 @@ export function ProjectDetailPage() {
               className="inline-flex items-center gap-2 rounded-xl border border-surface-200 bg-surface-100/80 px-3.5 py-2 font-mono text-xs font-medium text-surface-600 transition-colors hover:border-accent-400/50 hover:text-surface-900"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-accent-400" />
-              <span>cd ../projetos</span>
+              <span>{t.projectDetail.backCommand}</span>
             </Link>
 
             <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-surface-500">
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-accent-400" />
-                <span>~{readingMinutes} min de leitura</span>
+                <span>
+                  ~{readingMinutes} {t.projectDetail.readingTimeSuffix}
+                </span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-accent-400" />
                 <span>
-                  {new Date(project.updatedAt).toLocaleDateString('pt-BR')}
+                  {new Date(project.updatedAt).toLocaleDateString(
+                    language === 'pt' ? 'pt-BR' : 'en-US',
+                  )}
                 </span>
               </span>
             </div>
           </div>
+
+          {isTranslating && (
+            <div className="mb-6 inline-flex items-center gap-2 rounded-xl border border-accent-400/30 bg-accent-500/10 px-3 py-1.5 font-mono text-xs text-accent-400">
+              <Languages className="h-3.5 w-3.5 animate-pulse" />
+              <span>{t.projectDetail.translatingNote}</span>
+            </div>
+          )}
 
           {/* Cabeçalho Editorial */}
           <div className="mb-8 max-w-4xl">
@@ -156,7 +174,6 @@ export function ProjectDetailPage() {
               {project.summary}
             </p>
 
-            {/* Link direto para o repositório (exibido apenas se preenchido e seguro) */}
             {project.repositoryUrl && /^https?:\/\//i.test(project.repositoryUrl.trim()) && (
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
@@ -166,22 +183,21 @@ export function ProjectDetailPage() {
                   className="group inline-flex items-center gap-2.5 rounded-xl border border-accent-400/40 bg-accent-500/10 px-4 py-2.5 font-mono text-xs font-semibold text-accent-400 transition-all hover:border-accent-400 hover:bg-accent-500/20 hover:shadow-lg hover:shadow-accent-500/10"
                 >
                   <GithubIcon className="h-4 w-4 shrink-0" />
-                  <span>git clone // acessar_repositorio</span>
+                  <span>{t.projectDetail.accessRepoCmd}</span>
                   <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </a>
               </div>
             )}
           </div>
 
-          {/* Imagem de Capa com layoutId compartilhado */}
           <motion.div
             layoutId={`project-cover-${project.slug}`}
             className="bento-card mb-12 overflow-hidden rounded-3xl"
           >
             <div className="flex items-center justify-between border-b border-surface-200/80 bg-surface-100/80 px-4 py-2 font-mono text-xs text-surface-500">
-              <span className="inline-flex items-center gap-1.5">
-                <FileCode2 className="h-3.5 w-3.5 text-accent-400" />
-                <span>~/portfolio/projetos/{project.slug}.md</span>
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <FileCode2 className="h-3.5 w-3.5 shrink-0 text-accent-400" />
+                <span className="truncate">~/portfolio/projetos/{project.slug}.md</span>
               </span>
               <span>preview</span>
             </div>
@@ -192,35 +208,32 @@ export function ProjectDetailPage() {
             />
           </motion.div>
 
-          {/* Layout Editorial: Conteúdo Markdown + Índice Lateral (TOC) */}
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="bento-card rounded-3xl p-6 sm:p-10 lg:col-span-8">
               <MarkdownRenderer content={project.content} />
             </div>
 
-            {/* Índice Lateral (Table of Contents) */}
             <aside className="lg:col-span-4">
               <div className="sticky top-24 space-y-6">
-                {/* Card de repositório (exibido apenas se preenchido) */}
                 {project.repositoryUrl && project.repositoryUrl.trim() && (
-                  <div className="bento-card rounded-2xl p-5 border border-accent-400/30 bg-surface-100/60">
+                  <div className="bento-card rounded-2xl border border-accent-400/30 bg-surface-100/60 p-5">
                     <div className="mb-2.5 flex items-center justify-between font-mono text-xs font-semibold text-accent-400">
                       <span className="flex items-center gap-1.5">
                         <GithubIcon className="h-4 w-4 shrink-0" />
-                        <span>// codigo_fonte</span>
+                        <span>{t.projectDetail.sourceCodeComment}</span>
                       </span>
                       <span className="rounded bg-accent-500/15 px-2 py-0.5 text-[10px] text-accent-400">
                         git
                       </span>
                     </div>
                     <p
-                      className="mb-3 font-mono text-[11px] text-surface-500 truncate"
+                      className="mb-3 truncate font-mono text-[11px] text-surface-500"
                       title={project.repositoryUrl}
                     >
                       {project.repositoryUrl.replace(/^https?:\/\//, '')}
                     </p>
                     <p className="mb-4 text-xs leading-relaxed text-surface-600">
-                      Acesse o repositório oficial para inspecionar código-fonte, commits, branches e detalhes técnicos.
+                      {t.projectDetail.sourceCodeDesc}
                     </p>
                     <a
                       href={project.repositoryUrl}
@@ -230,7 +243,7 @@ export function ProjectDetailPage() {
                     >
                       <Button variant="secondary" className="w-full gap-2 text-xs">
                         <GithubIcon className="h-3.5 w-3.5 shrink-0" />
-                        <span>Acessar Repositório</span>
+                        <span>{t.projectDetail.accessRepoBtn}</span>
                         <ExternalLink className="ml-auto h-3.5 w-3.5" />
                       </Button>
                     </a>
@@ -241,9 +254,9 @@ export function ProjectDetailPage() {
                   <div className="bento-card rounded-2xl p-5">
                     <div className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold text-accent-400">
                       <ListTree className="h-4 w-4" />
-                      <span>// indice_do_documento</span>
+                      <span>{t.projectDetail.tocComment}</span>
                     </div>
-                    <nav aria-label="Índice do artigo">
+                    <nav aria-label={t.projectDetail.tocAria}>
                       <ul className="space-y-2 font-mono text-xs">
                         {tocItems.map((item) => (
                           <li
@@ -265,14 +278,14 @@ export function ProjectDetailPage() {
 
                 <div className="bento-card rounded-2xl p-5">
                   <p className="mb-2 font-mono text-xs font-semibold text-accent-400">
-                    // gostou_deste_case?
+                    {t.projectDetail.likedCaseComment}
                   </p>
                   <p className="mb-4 text-xs leading-relaxed text-surface-500">
-                    Posso explicar as decisões de arquitetura e trade-offs técnicos deste projeto em uma conversa.
+                    {t.projectDetail.likedCaseDesc}
                   </p>
                   <Link to="/contato" className="block">
                     <Button variant="primary" className="w-full">
-                      Conversar sobre este projeto
+                      {t.projectDetail.discussProject}
                     </Button>
                   </Link>
                 </div>
@@ -280,7 +293,6 @@ export function ProjectDetailPage() {
             </aside>
           </div>
 
-          {/* Navegação Anterior / Próximo Projeto */}
           {(prevProject || nextProject) && (
             <div className="mt-12 grid gap-4 border-t border-surface-200/70 pt-8 sm:grid-cols-2">
               {prevProject ? (
@@ -290,7 +302,7 @@ export function ProjectDetailPage() {
                 >
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs text-surface-400 group-hover:text-accent-400">
                     <ArrowLeft className="h-3.5 w-3.5" />
-                    <span>projeto_anterior</span>
+                    <span>{t.projectDetail.prevProject}</span>
                   </span>
                   <span className="font-display mt-2 text-base font-bold text-surface-900">
                     {prevProject.title}
@@ -306,7 +318,7 @@ export function ProjectDetailPage() {
                   className="bento-card group flex flex-col items-end justify-between rounded-2xl p-5 text-right transition-colors"
                 >
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs text-surface-400 group-hover:text-accent-400">
-                    <span>proximo_projeto</span>
+                    <span>{t.projectDetail.nextProject}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                   <span className="font-display mt-2 text-base font-bold text-surface-900">

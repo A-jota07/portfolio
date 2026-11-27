@@ -1,38 +1,40 @@
 import { Link } from 'react-router-dom'
 import { Terminal, ArrowUpRight, MapPin } from 'lucide-react'
-import { PROFILE_DATA } from '@/data/profile'
-
-const socialLinks = [
-  { label: 'GitHub', href: PROFILE_DATA.githubUrl },
-  { label: 'LinkedIn', href: PROFILE_DATA.linkedinUrl },
-  { label: 'E-mail', href: `mailto:${PROFILE_DATA.email}` },
-]
+import { useLanguage } from '@/hooks/useLanguage'
 
 export function Footer() {
+  const { profile, t } = useLanguage()
+
+  const socialLinks = [
+    { label: 'GitHub', href: profile.githubUrl },
+    { label: 'LinkedIn', href: profile.linkedinUrl },
+    { label: 'E-mail', href: `mailto:${profile.email}` },
+  ]
+
   return (
-    <footer className="border-t border-surface-200/80 bg-surface-100/40 pb-12 pt-10">
-      <div className="mx-auto max-w-6xl px-6">
+    <footer className="no-print border-t border-surface-200/80 bg-surface-100/40 pb-12 pt-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">
           <div className="space-y-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 font-mono text-sm font-bold text-surface-900"
+              className="inline-flex flex-wrap items-center gap-2 font-mono text-sm font-bold text-surface-900"
             >
-              <Terminal className="h-4 w-4 text-accent-400" />
+              <Terminal className="h-4 w-4 shrink-0 text-accent-400" />
               <span>
-                {PROFILE_DATA.fullName} <span className="text-accent-400">//</span>{' '}
-                {PROFILE_DATA.role}
+                {profile.fullName} <span className="text-accent-400">//</span>{' '}
+                {profile.role}
               </span>
             </Link>
             <p className="flex items-center gap-1.5 font-mono text-xs text-surface-500">
-              <MapPin className="h-3.5 w-3.5 text-accent-400" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-400" />
               <span>
-                {PROFILE_DATA.location} · {PROFILE_DATA.availability}
+                {profile.location} · {profile.availability}
               </span>
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             {socialLinks.map((link) => (
               <a
                 key={link.label}
@@ -48,13 +50,11 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-surface-200/60 pt-6 font-mono text-xs text-surface-500 sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-surface-200/60 pt-6 text-center font-mono text-xs text-surface-500 sm:flex-row sm:text-left">
           <p>
-            © {new Date().getFullYear()} {PROFILE_DATA.shortName}. Todos os direitos reservados.
+            © {new Date().getFullYear()} {profile.shortName}. {t.footer.rights}
           </p>
-          <p className="text-surface-400">
-            /* construído com React 19, TypeScript &amp; Tailwind v4 */
-          </p>
+          <p className="text-surface-400">{t.footer.builtWith}</p>
         </div>
       </div>
     </footer>

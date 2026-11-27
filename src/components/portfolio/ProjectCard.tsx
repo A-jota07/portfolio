@@ -6,6 +6,7 @@ import type { Project } from '@/types/project'
 import { Card } from '@/components/ui/Card'
 import { HoverZoomImage } from '@/components/ui/HoverZoomImage'
 import { getTechIcon } from '@/utils/techIcons'
+import { useLanguage } from '@/hooks/useLanguage'
 
 interface ProjectCardProps {
   project: Project
@@ -13,6 +14,7 @@ interface ProjectCardProps {
 }
 
 export function ProjectCard({ project, index = 0 }: ProjectCardProps) {
+  const { t } = useLanguage()
   const prefersReducedMotion = Boolean(useReducedMotion())
   const containerRef = useRef<HTMLDivElement>(null)
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 })
@@ -67,7 +69,7 @@ export function ProjectCard({ project, index = 0 }: ProjectCardProps) {
             {project.featured && (
               <span className="inline-flex items-center gap-1 rounded bg-accent-500/15 px-2 py-0.5 text-[10px] font-semibold text-accent-400">
                 <Sparkles className="h-2.5 w-2.5" />
-                <span>destaque</span>
+                <span>{t.projectCard.featured}</span>
               </span>
             )}
           </div>
@@ -100,9 +102,9 @@ export function ProjectCard({ project, index = 0 }: ProjectCardProps) {
             </div>
 
             <div className="mt-5 flex items-center justify-between border-t border-surface-200/60 pt-3.5 font-mono text-xs text-surface-500">
-              <span>ler case técnico</span>
+              <span>{t.projectCard.readCase}</span>
               <span className="inline-flex items-center gap-1 font-semibold text-accent-400 transition-transform duration-200 group-hover:translate-x-0.5">
-                <span>abrir</span>
+                <span>{t.projectCard.open}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </span>
             </div>

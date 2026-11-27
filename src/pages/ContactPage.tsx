@@ -12,31 +12,7 @@ import {
 } from 'lucide-react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Button } from '@/components/ui/Button'
-import { PROFILE_DATA } from '@/data/profile'
-
-const contactLinks = [
-  {
-    code: '// canal_01.email',
-    label: 'E-mail Direto',
-    value: PROFILE_DATA.email,
-    href: `mailto:${PROFILE_DATA.email}`,
-    description: 'Resposta rápida em até 24h úteis',
-  },
-  {
-    code: '// canal_02.linkedin',
-    label: 'LinkedIn',
-    value: PROFILE_DATA.shortName,
-    href: PROFILE_DATA.linkedinUrl,
-    description: 'Conexão profissional & recrutamento',
-  },
-  {
-    code: '// canal_03.github',
-    label: 'GitHub',
-    value: `@${PROFILE_DATA.handle}`,
-    href: PROFILE_DATA.githubUrl,
-    description: 'Código-fonte, commits e arquiteturas',
-  },
-]
+import { useLanguage } from '@/hooks/useLanguage'
 
 const leftContainerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -63,6 +39,7 @@ function validateEmail(email: string): boolean {
 }
 
 export function ContactPage() {
+  const { profile, t } = useLanguage()
   const prefersReducedMotion = Boolean(useReducedMotion())
   const [form, setForm] = useState({
     name: '',
@@ -78,18 +55,42 @@ export function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState<string>('')
 
+  const contactLinks = [
+    {
+      code: '// canal_01.email',
+      label: t.contact.emailLabel,
+      value: profile.email,
+      href: `mailto:${profile.email}`,
+      description: t.contact.emailDesc,
+    },
+    {
+      code: '// canal_02.linkedin',
+      label: 'LinkedIn',
+      value: profile.shortName,
+      href: profile.linkedinUrl,
+      description: t.contact.linkedinDesc,
+    },
+    {
+      code: '// canal_03.github',
+      label: 'GitHub',
+      value: `@${profile.handle}`,
+      href: profile.githubUrl,
+      description: t.contact.githubDesc,
+    },
+  ]
+
   const errors = {
     name:
       touched.name && form.name.trim().length < 2
-        ? 'Informe seu nome (mínimo 2 caracteres).'
+        ? t.contact.nameError
         : '',
     email:
       touched.email && !validateEmail(form.email)
-        ? 'Informe um endereço de e-mail válido.'
+        ? t.contact.emailError
         : '',
     message:
       touched.message && form.message.trim().length < 10
-        ? 'Escreva uma mensagem com pelo menos 10 caracteres.'
+        ? t.contact.messageError
         : '',
   }
 
@@ -102,7 +103,6 @@ export function ContactPage() {
     e.preventDefault()
     setTouched({ name: true, email: true, message: true })
 
-    // Honeypot anti-spam silencioso
     if (form.websiteHoneypot.trim() !== '') {
       setStatus('success')
       return
@@ -131,25 +131,21 @@ export function ContactPage() {
     } catch (error) {
       console.error('Erro ao enviar e-mail:', error)
       setStatus('error')
-      setErrorMsg(
-        'Não foi possível enviar pelo formulário agora. Você pode enviar diretamente para ' +
-          PROFILE_DATA.email,
-      )
+      setErrorMsg(`${t.contact.errorFallback} ${profile.email}`)
     }
   }
 
   return (
-    <section className="overflow-hidden px-4 py-16 sm:px-6 md:py-20">
+    <section className="overflow-hidden px-4 py-14 sm:px-6 md:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          codeComment="iniciar_conexao"
-          title="Vamos construir algo juntos?"
-          subtitle={`Disponível para trabalho como ${PROFILE_DATA.role} ou projetos sob demanda.`}
+          codeComment={t.contact.comment}
+          title={t.contact.title}
+          subtitle={`${t.contact.subtitlePrefix} ${profile.role} ${t.contact.subtitleSuffix}`}
           align="center"
         />
 
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Coluna Esquerda: Canais de Contato + Info Localização */}
           <motion.div
             variants={leftContainerVariants}
             initial={prefersReducedMotion ? false : 'hidden'}
@@ -158,14 +154,14 @@ export function ContactPage() {
             className="space-y-4 lg:col-span-5"
           >
             <div className="bento-card rounded-2xl p-5">
-              <div className="flex items-center justify-between font-mono text-xs text-surface-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-surface-500">
                 <span className="inline-flex items-center gap-1.5 text-emerald-400">
                   <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                  <span>{PROFILE_DATA.availability}</span>
+                  <span>{profile.availability}</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="h-3.5 w-3.5 text-accent-400" />
-                  <span>{PROFILE_DATA.location}</span>
+                  <span>{profile.location}</span>
                 </span>
               </div>
             </div>
@@ -195,7 +191,6 @@ export function ContactPage() {
             ))}
           </motion.div>
 
-          {/* Coluna Direita: Formulário de Contato estilo Editor IDE */}
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: 32 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -204,13 +199,12 @@ export function ContactPage() {
             className="lg:col-span-7"
           >
             <div className="bento-card overflow-hidden rounded-3xl">
-              {/* Barra de título estilo terminal */}
               <div className="flex items-center justify-between border-b border-surface-200/80 bg-surface-100/80 px-5 py-3 font-mono text-xs text-surface-500">
-                <span className="inline-flex items-center gap-2">
-                  <Terminal className="h-3.5 w-3.5 text-accent-400" />
-                  <span>~/portfolio/enviar_mensagem.sh</span>
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Terminal className="h-3.5 w-3.5 shrink-0 text-accent-400" />
+                  <span className="truncate">{t.contact.formWindowTitle}</span>
                 </span>
-                <span className="text-accent-400">EmailJS · TLS</span>
+                <span className="shrink-0 text-accent-400">EmailJS · TLS</span>
               </div>
 
               {status === 'success' ? (
@@ -222,10 +216,10 @@ export function ContactPage() {
                     // status: 200_OK
                   </p>
                   <h3 className="font-display mt-1 text-2xl font-bold text-surface-900">
-                    Mensagem enviada com sucesso!
+                    {t.contact.successTitle}
                   </h3>
                   <p className="mt-2 max-w-md text-sm text-surface-500">
-                    Obrigado pelo contato. Recebi sua mensagem e responderei o mais breve possível.
+                    {t.contact.successBody}
                   </p>
                   <Button
                     variant="secondary"
@@ -235,14 +229,13 @@ export function ContactPage() {
                       setTouched({ name: false, email: false, message: false })
                     }}
                   >
-                    Enviar outra mensagem
+                    {t.contact.sendAnother}
                   </Button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5 p-6 sm:p-8">
-                  {/* Honeypot oculto para bots */}
                   <div className="hidden" aria-hidden="true">
-                    <label htmlFor="website-hp">Não preencha este campo</label>
+                    <label htmlFor="website-hp">Honeypot</label>
                     <input
                       id="website-hp"
                       type="text"
@@ -260,7 +253,7 @@ export function ContactPage() {
                       htmlFor="contact-name"
                       className="mb-1.5 block font-mono text-xs font-medium text-surface-700"
                     >
-                      <span className="text-accent-400">01.</span> Nome completo *
+                      <span className="text-accent-400">01.</span> {t.contact.nameLabel}
                     </label>
                     <input
                       id="contact-name"
@@ -269,7 +262,7 @@ export function ContactPage() {
                       value={form.name}
                       onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Ex.: Maria Silva (Tech Recruiter)"
+                      placeholder={t.contact.namePlaceholder}
                       className="w-full rounded-xl border border-surface-200 bg-surface-50/90 px-4 py-3 text-sm text-surface-900 placeholder-surface-400 outline-none transition-colors focus:border-accent-400"
                     />
                     {errors.name && (
@@ -284,7 +277,8 @@ export function ContactPage() {
                       htmlFor="contact-email"
                       className="mb-1.5 block font-mono text-xs font-medium text-surface-700"
                     >
-                      <span className="text-accent-400">02.</span> Seu e-mail *
+                      <span className="text-accent-400">02.</span>{' '}
+                      {t.contact.emailInputLabel}
                     </label>
                     <input
                       id="contact-email"
@@ -293,7 +287,7 @@ export function ContactPage() {
                       value={form.email}
                       onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      placeholder="nome@empresa.com"
+                      placeholder={t.contact.emailPlaceholder}
                       className="w-full rounded-xl border border-surface-200 bg-surface-50/90 px-4 py-3 text-sm text-surface-900 placeholder-surface-400 outline-none transition-colors focus:border-accent-400"
                     />
                     {errors.email && (
@@ -308,7 +302,8 @@ export function ContactPage() {
                       htmlFor="contact-message"
                       className="mb-1.5 block font-mono text-xs font-medium text-surface-700"
                     >
-                      <span className="text-accent-400">03.</span> Mensagem / Proposta *
+                      <span className="text-accent-400">03.</span>{' '}
+                      {t.contact.messageLabel}
                     </label>
                     <textarea
                       id="contact-message"
@@ -317,7 +312,7 @@ export function ContactPage() {
                       value={form.message}
                       onBlur={() => setTouched((prev) => ({ ...prev, message: true }))}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      placeholder="Conte um pouco sobre a vaga, projeto ou desafio técnico..."
+                      placeholder={t.contact.messagePlaceholder}
                       className="w-full rounded-xl border border-surface-200 bg-surface-50/90 px-4 py-3 text-sm text-surface-900 placeholder-surface-400 outline-none transition-colors focus:border-accent-400"
                     />
                     {errors.message && (
@@ -336,11 +331,11 @@ export function ContactPage() {
 
                   <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                     <a
-                      href={`mailto:${PROFILE_DATA.email}`}
+                      href={`mailto:${profile.email}`}
                       className="inline-flex items-center gap-1.5 font-mono text-xs text-surface-500 hover:text-accent-400"
                     >
                       <Mail className="h-3.5 w-3.5 text-accent-400" />
-                      <span>Prefere e-mail direto? Clique aqui</span>
+                      <span>{t.contact.directEmailPrompt}</span>
                     </a>
 
                     <Button
@@ -350,7 +345,7 @@ export function ContactPage() {
                       className="w-full sm:w-auto"
                     >
                       <Send className="h-4 w-4" />
-                      <span>Executar Envio</span>
+                      <span>{t.contact.submitBtn}</span>
                     </Button>
                   </div>
                 </form>
