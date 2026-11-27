@@ -95,10 +95,34 @@ export async function uploadImageController(
 }
 
 const resumeUpdateSchema = z.object({
-  url: z.string().optional(),
-  filename: z.string().optional(),
+  url: z
+    .string()
+    .max(2000, 'URL do currículo muito longa.')
+    .refine(
+      (val) => {
+        if (!val) return true
+        const trimmed = val.trim().toLowerCase()
+        return (
+          !trimmed.startsWith('javascript:') &&
+          !trimmed.startsWith('data:text/') &&
+          !trimmed.startsWith('vbscript:') &&
+          (trimmed.startsWith('/') ||
+            trimmed.startsWith('http://') ||
+            trimmed.startsWith('https://') ||
+            trimmed.startsWith('data:application/pdf'))
+        )
+      },
+      { message: 'URL do currículo inválida.' },
+    )
+    .optional(),
+  filename: z.string().trim().max(150).optional(),
   enabled: z.boolean().optional(),
 })
+
+function sanitizeContentDispositionFilename(name: string): string {
+  const cleaned = name.replace(/[\r\n"\\;]/g, '_').trim() || 'curriculo.pdf'
+  return encodeURIComponent(cleaned)
+}
 
 export async function getResumeConfigController(
   _req: Request,
@@ -211,7 +235,7 @@ export async function viewResumeFileController(
       res.setHeader('Content-Type', 'application/pdf')
       res.setHeader(
         'Content-Disposition',
-        `inline; filename="${encodeURIComponent(config.filename || 'curriculo.pdf')}"`,
+        `inline; filename="${sanitizeContentDispositionFilename(config.filename || 'curriculo.pdf')}"`,
       )
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
       res.setHeader('Cache-Control', 'public, max-age=300')
@@ -260,7 +284,7 @@ export async function downloadResumeFileController(
       res.setHeader('Content-Type', 'application/pdf')
       res.setHeader(
         'Content-Disposition',
-        `attachment; filename="${encodeURIComponent(config.filename || 'curriculo.pdf')}"`,
+        `attachment; filename="${sanitizeContentDispositionFilename(config.filename || 'curriculo.pdf')}"`,
       )
       res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
       const stream = fs.createReadStream(filePath)

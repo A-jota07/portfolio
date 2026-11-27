@@ -40,7 +40,6 @@ html.dark {
 
   --glass-bg: oklch(0.17 0.022 265 / 0.72);
   --glass-border: oklch(0.95 0.01 265 / 0.09);
-  --grid-line: oklch(0.95 0.01 265 / 0.045);
 
   --shadow-soft: 0 8px 30px -4px oklch(0.05 0.02 265 / 0.55);
   --shadow-elevated: 0 20px 50px -8px oklch(0.04 0.02 265 / 0.75);
@@ -63,7 +62,6 @@ html.light {
 
   --glass-bg: oklch(0.99 0.003 265 / 0.78);
   --glass-border: oklch(0.20 0.02 265 / 0.11);
-  --grid-line: oklch(0.20 0.02 265 / 0.055);
 
   --shadow-soft: 0 6px 24px -4px oklch(0.20 0.02 265 / 0.07);
   --shadow-elevated: 0 16px 40px -6px oklch(0.18 0.02 265 / 0.12);
@@ -226,18 +224,6 @@ html.light {
         oklch(0.65 var(--palette-chroma, 0.22) var(--active-sec-hue) / 0.12),
         transparent 75%
       );
-  }
-
-  .bg-ide-grid {
-    background-size: 32px 32px;
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  }
-
-  .bg-ide-dots {
-    background-image: radial-gradient(var(--grid-line) 1.25px, transparent 1.25px);
-    background-size: 22px 22px;
   }
 
   .glass-panel {

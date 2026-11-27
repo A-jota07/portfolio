@@ -16,7 +16,7 @@ export function Layout() {
   }, [location.pathname, prefersReducedMotion])
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-gradient-calm bg-ide-grid">
+    <div className="relative flex min-h-screen flex-col bg-gradient-calm">
       <div className="noise-overlay" aria-hidden="true" />
       <CursorSpotlight />
       <Navbar />

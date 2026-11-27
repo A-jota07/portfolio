@@ -51,13 +51,22 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
       )
     },
     a: ({ href, children, ...props }) => {
-      if (!href || href.trim().toLowerCase().startsWith('javascript:')) {
+      const raw = (href ?? '').trim()
+      const lower = raw.toLowerCase()
+      const isSafe =
+        lower.startsWith('https://') ||
+        lower.startsWith('http://') ||
+        lower.startsWith('mailto:') ||
+        lower.startsWith('/') ||
+        lower.startsWith('#')
+
+      if (!raw || !isSafe) {
         return <span {...props}>{children}</span>
       }
-      const isExternal = href.startsWith('http://') || href.startsWith('https://')
+      const isExternal = lower.startsWith('http://') || lower.startsWith('https://')
       return (
         <a
-          href={href}
+          href={raw}
           target={isExternal ? '_blank' : undefined}
           rel={isExternal ? 'noopener noreferrer' : undefined}
           {...props}

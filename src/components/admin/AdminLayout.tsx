@@ -15,7 +15,7 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-calm bg-ide-grid text-surface-800">
+    <div className="min-h-screen bg-gradient-calm text-surface-800">
       <header className="sticky top-0 z-40 border-b border-surface-200/80 bg-surface-50/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-4 sm:gap-6">
