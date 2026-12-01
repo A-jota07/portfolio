@@ -1,224 +1,269 @@
 import React from 'react'
 import { Code } from 'lucide-react'
 
-// Map of normalized keys to custom visual representations (inline SVG or styled boxes)
-const techIcons: Record<string, React.ReactNode> = {
-  react: (
-    <svg viewBox="-11.5 -10.23 23 20.46" className="h-3.5 w-3.5" fill="none" stroke="#61DAFB" strokeWidth="1.5">
-      <circle r="2.05" fill="#61DAFB" />
-      <g stroke="#61DAFB">
-        <ellipse rx="11" ry="4.2" />
-        <ellipse rx="11" ry="4.2" transform="rotate(60)" />
-        <ellipse rx="11" ry="4.2" transform="rotate(120)" />
-      </g>
+function svgAsset(slug: string, className = 'h-4 w-4'): React.ReactNode {
+  return (
+    <img
+      src={`/icons/tech/${slug}.svg`}
+      alt=""
+      aria-hidden="true"
+      width={16}
+      height={16}
+      loading="lazy"
+      decoding="async"
+      className={`${className} shrink-0 object-contain select-none`}
+    />
+  )
+}
+
+type IconBuilder = (className: string) => React.ReactNode
+
+const techIconBuilders: Record<string, IconBuilder> = {
+  // Logotipos oficiais locais (public/icons/tech/*.svg)
+  react: (cls) => svgAsset('react', cls),
+  typescript: (cls) => svgAsset('typescript', cls),
+  javascript: (cls) => svgAsset('javascript', cls),
+  nextjs: (cls) => svgAsset('nextjs', cls),
+  vite: (cls) => svgAsset('vite', cls),
+  nodejs: (cls) => svgAsset('nodejs', cls),
+  tailwind: (cls) => svgAsset('tailwind', cls),
+  d3: (cls) => svgAsset('d3', cls),
+  python: (cls) => svgAsset('python', cls),
+  postgresql: (cls) => svgAsset('postgresql', cls),
+  mongodb: (cls) => svgAsset('mongodb', cls),
+  docker: (cls) => svgAsset('docker', cls),
+  git: (cls) => svgAsset('git', cls),
+  figma: (cls) => svgAsset('figma', cls),
+  html: (cls) => svgAsset('html', cls),
+  css: (cls) => svgAsset('css', cls),
+  sass: (cls) => svgAsset('sass', cls),
+  firebase: (cls) => svgAsset('firebase', cls),
+  graphql: (cls) => svgAsset('graphql', cls),
+  redux: (cls) => svgAsset('redux', cls),
+  java: (cls) => svgAsset('java', cls),
+  go: (cls) => svgAsset('go', cls),
+  cpp: (cls) => svgAsset('cpp', cls),
+  csharp: (cls) => svgAsset('csharp', cls),
+  c: (cls) => svgAsset('c', cls),
+  ruby: (cls) => svgAsset('ruby', cls),
+  php: (cls) => svgAsset('php', cls),
+  laravel: (cls) => svgAsset('laravel', cls),
+  vue: (cls) => svgAsset('vue', cls),
+  angular: (cls) => svgAsset('angular', cls),
+  svelte: (cls) => svgAsset('svelte', cls),
+  nestjs: (cls) => svgAsset('nestjs', cls),
+  mysql: (cls) => svgAsset('mysql', cls),
+  redis: (cls) => svgAsset('redis', cls),
+  sqlite: (cls) => svgAsset('sqlite', cls),
+  gcp: (cls) => svgAsset('gcp', cls),
+  netlify: (cls) => svgAsset('netlify', cls),
+  kubernetes: (cls) => svgAsset('kubernetes', cls),
+  jest: (cls) => svgAsset('jest', cls),
+  cypress: (cls) => svgAsset('cypress', cls),
+  storybook: (cls) => svgAsset('storybook', cls),
+  springboot: (cls) => svgAsset('springboot', cls),
+  supabase: (cls) => svgAsset('supabase', cls),
+  linux: (cls) => svgAsset('linux', cls),
+
+  // Logotipos vetoriais fiéis com suporte a tema escuro e claro
+  vercel: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0 text-surface-900`}
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 2.5L22.5 20.5H1.5L12 2.5Z" />
     </svg>
   ),
-  typescript: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#3178C6] text-[8px] font-black text-white leading-none font-sans select-none">TS</div>
+  express: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0 text-surface-900`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2.5 12h8.5c0-2.7-1.9-4.5-4.25-4.5S2.5 9.3 2.5 12s1.9 4.5 4.25 4.5c1.55 0 2.9-.7 3.65-1.75" />
+      <path d="M13.5 7.5L21 16.5" />
+      <path d="M21 7.5L13.5 16.5" />
+    </svg>
   ),
-  javascript: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#F7DF1E] text-[8px] font-black text-black leading-none font-sans select-none">JS</div>
+  prisma: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0 text-surface-900`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M11.6 2.3L3.7 15.6a1.4 1.4 0 0 0 .5 1.9l6.7 3.9a1.4 1.4 0 0 0 1.3.1l7.6-2.9a1.4 1.4 0 0 0 .8-1.9L13.9 2.3a1.3 1.3 0 0 0-2.3 0Z" />
+      <path d="M12.2 2.5v18.7" />
+    </svg>
   ),
-  nextjs: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-black text-[9px] font-bold text-white leading-none font-sans select-none">N</div>
+  rust: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="8.5"
+        stroke="#F74C00"
+        strokeWidth="2.4"
+        strokeDasharray="2.3 1.5"
+      />
+      <circle cx="12" cy="12" r="5.6" fill="currentColor" className="text-surface-100" />
+      <path
+        d="M9.4 15.2V8.8h3.3c1.25 0 2.1.72 2.1 1.85 0 .88-.52 1.5-1.35 1.75l1.55 2.8h-1.6l-1.35-2.55h-1.25v2.55H9.4Zm1.4-3.75h1.7c.58 0 .92-.3.92-.78 0-.5-.34-.78-.92-.78h-1.7v1.56Z"
+        fill="#F74C00"
+      />
+    </svg>
   ),
-  vite: (
-    <svg viewBox="0 0 100 100" className="h-3.5 w-3.5" fill="none">
-      <path d="M83.3 16.7L50 83.3L16.7 16.7H83.3Z" fill="url(#viteTagGradient)" />
-      <path d="M50 16.7L75 58.3L50 83.3L25 58.3L50 16.7Z" fill="#BD34FE" />
+  django: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#092E20" />
+      <path
+        d="M11 6.2v8.4c0 1.45-.85 2.35-2.45 2.35-1.5 0-2.55-.95-2.55-2.45 0-1.5 1.05-2.48 2.55-2.48.4 0 .75.08 1.05.24V6.2H11Zm-1.4 7.35a1.2 1.2 0 0 0-.95-.42c-.74 0-1.22.52-1.22 1.35 0 .82.48 1.35 1.22 1.35.62 0 .95-.38.95-1.1v-1.18Z"
+        fill="#44B78B"
+      />
+      <path
+        d="M15.8 9.9v5.45c0 1.85-.85 2.95-2.65 3.45l-1.05-1.15c1.35-.4 1.95-1.15 1.95-2.3V9.9h1.75Zm0-3.3v1.65h-1.75V6.6h1.75Z"
+        fill="#44B78B"
+      />
+    </svg>
+  ),
+  aws: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0 text-surface-900`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3.5 12.2l1.2-4.7h1.4l1.2 4.7h-1.1l-.25-1.05H4.75l-.25 1.05H3.5Zm1.45-2.05h.9l-.45-1.75-.45 1.75Zm4.2 2.05L8.05 7.5h1.2l.65 3.1.75-3.1h1l.75 3.1.65-3.1h1.15l-1.1 4.7h-1.15l-.75-3-.75 3H9.15Zm6.25.15c-.8 0-1.45-.25-1.95-.65l.45-.9c.42.32.92.52 1.45.52.52 0 .82-.2.82-.52 0-.35-.38-.48-1.02-.68-.88-.28-1.52-.66-1.52-1.5 0-.9.75-1.55 1.88-1.55.68 0 1.3.2 1.72.52l-.42.88c-.38-.25-.82-.4-1.25-.4-.48 0-.75.2-.75.48 0 .32.35.46 1.02.68.9.28 1.52.66 1.52 1.52 0 .95-.78 1.6-1.95 1.6Z"
+        fill="currentColor"
+      />
+      <path
+        d="M4.2 15.3c4.6 3.1 10.7 3.25 15.2.5"
+        stroke="#FF9900"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17.5 14.9l2.4.55-.65 2.25"
+        stroke="#FF9900"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
+  stripe: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#635BFF" />
+      <path
+        d="M11.35 9.75c0-.66.54-.92 1.44-.92 1.29 0 2.92.39 4.21 1.09V6.17a11.1 11.1 0 0 0-4.21-.78c-3.44 0-5.73 1.8-5.73 4.81 0 4.69 6.46 3.94 6.46 5.96 0 .78-.68 1.03-1.63 1.03-1.41 0-3.22-.58-4.65-1.36v3.8c1.58.68 3.18.97 4.65.97 3.53 0 5.95-1.74 5.95-4.79-.02-5.06-6.49-4.16-6.49-6.06Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  ),
+  leaflet: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M19.5 3.5C12.2 3.8 6.4 8.2 5.3 15.8c-.2 1.3-.1 2.6.2 3.8 1.2.3 2.5.4 3.8.2 7.6-1.1 11.9-6.9 12.2-14.2 0-.7-.1-1.4-.2-2.1-.6-.1-1.2-.1-1.8 0Z"
+        fill="#199900"
+      />
+      <path
+        d="M19.5 3.5C14.8 8.3 10.1 13.5 5.5 19.6c1.2.3 2.5.4 3.8.2 7.6-1.1 11.9-6.9 12.2-14.2 0-.7-.1-1.4-.2-2.1-.6-.1-1.2-.1-1.8 0Z"
+        fill="#78C800"
+      />
+      <path
+        d="M4.2 20.8c4.4-4.7 9.6-10 15.2-15.4"
+        stroke="#FFFFFF"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeOpacity="0.85"
+      />
+    </svg>
+  ),
+  gemini: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0`}
+      fill="none"
+      aria-hidden="true"
+    >
       <defs>
-        <linearGradient id="viteTagGradient" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#41D1FF" />
-          <stop offset="100%" stopColor="#BD34FE" />
+        <linearGradient id="gemini-sparkle-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#4285F4" />
+          <stop offset="50%" stopColor="#9B72CB" />
+          <stop offset="100%" stopColor="#D96570" />
         </linearGradient>
       </defs>
+      <path
+        d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z"
+        fill="url(#gemini-sparkle-grad)"
+      />
     </svg>
   ),
-  nodejs: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#339933' }}>
-      <path d="M12 2L4 6.5v9L12 20l8-4.5v-9L12 2zm6 12.3l-6 3.4-6-3.4V7.7l6-3.4 6 3.4v6.6z" />
-      <circle cx="12" cy="12" r="3" />
+  llm: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6.5L12 4l6 2.5M6 17.5L12 20l6-2.5M6 6.5v11M18 6.5v11M6 12l6-3 6 3-6 3-6-3Z" className="text-accent-400" />
+      <circle cx="12" cy="4" r="1.6" fill="#38BDF8" stroke="none" />
+      <circle cx="6" cy="6.5" r="1.6" fill="#818CF8" stroke="none" />
+      <circle cx="18" cy="6.5" r="1.6" fill="#C084FC" stroke="none" />
+      <circle cx="6" cy="17.5" r="1.6" fill="#38BDF8" stroke="none" />
+      <circle cx="18" cy="17.5" r="1.6" fill="#818CF8" stroke="none" />
+      <circle cx="12" cy="20" r="1.6" fill="#C084FC" stroke="none" />
     </svg>
   ),
-  tailwind: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#38BDF8' }}>
-      <path d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C7.666 17.818 9.027 19 12.001 19c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z" />
+  gtk: (cls) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${cls} shrink-0`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <polygon points="12,2.5 21,7.5 12,12.5 3,7.5" fill="#E63946" />
+      <polygon points="3,7.5 12,12.5 12,21.5 3,16.5" fill="#2A9D8F" />
+      <polygon points="21,7.5 12,12.5 12,21.5 21,16.5" fill="#3B82F6" />
     </svg>
-  ),
-  d3: (
-    <svg viewBox="0 0 100 100" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#F9A03F' }}>
-      <path d="M20 20h20v20H20zm0 40h20v20H20zm40-40h20v20H60zm0 40h20v20H60z" />
-      <path d="M40 30h20v10H40zm0 30h20v10H40zm-10 10v20h10V70z" />
-    </svg>
-  ),
-  python: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#3776AB' }}>
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14.5h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-    </svg>
-  ),
-  postgresql: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#336791' }}>
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
-    </svg>
-  ),
-  mongodb: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#47A248' }}>
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 13.93V14h2v1.93c.8-.18 1.5-.6 2.07-1.18V12h-6v2.75c.57.58 1.27 1 2.07 1.18z" />
-    </svg>
-  ),
-  docker: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#2496ED' }}>
-      <path d="M2 10h3v3H2zm4 0h3v3H6zm4 0h3v3h-3zm4 0h3v3h-3zM6 6h3v3H6zm4 0h3v3h-3zm4 0h3v3h-3zm4 0h3v3h-3z" />
-      <path d="M1 18v2h22v-2H1zm1 0h3v-2H2v2z" />
-    </svg>
-  ),
-  git: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#F05032' }}>
-      <path d="M20.6 10.4L13.6 3.4c-.8-.8-2-.8-2.8 0L9.4 4.8l2.9 2.9c.7-.2 1.6 0 2.2.6.6.6.8 1.5.6 2.2l2.9 2.9c.7-.2 1.6 0 2.2.6.8.8.8 2 0 2.8s-2 .8-2.8 0c-.6-.6-.8-1.5-.6-2.2L11.8 11c-.2.2-.4.3-.7.3-.3 0-.6-.1-.8-.3l-2.9 2.9c.2.7 0 1.6-.6 2.2-.8.8-2 .8-2.8 0s-.8-2 0-2.8c.6-.6 1.5-.8 2.2-.6l2.9-2.9c-.2-.7 0-1.6.6-2.2.4-.4.9-.6 1.4-.6.3 0 .6.1.8.3l2.9-2.9 7 7c.8.8.8 2 0 2.8s-2 .8-2.8 0z" />
-    </svg>
-  ),
-  figma: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="#F24E1E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-3 8c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z" />
-    </svg>
-  ),
-  html: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#E34F26] text-[8px] font-black text-white leading-none font-sans select-none">HTML</div>
-  ),
-  css: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#1572B6] text-[8px] font-black text-white leading-none font-sans select-none">CSS</div>
-  ),
-  sass: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#CC6699] text-[8px] font-black text-white leading-none font-sans select-none">SASS</div>
-  ),
-  firebase: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#FFCA28' }}>
-      <path d="M12 2L2 22h20L12 2zm0 4l6 12H6L12 6z" />
-    </svg>
-  ),
-  graphql: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="#E10098" strokeWidth="2">
-      <polygon points="12,2 22,7 22,17 12,22 2,17 2,7" />
-    </svg>
-  ),
-  redux: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="#764ABC" strokeWidth="2">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M8 12h8M12 8v8" />
-    </svg>
-  ),
-  java: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#E76F00] text-[8px] font-black text-white leading-none font-sans select-none">JAVA</div>
-  ),
-  go: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#00ADD8] text-[8px] font-black text-white leading-none font-sans select-none">GO</div>
-  ),
-  rust: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#000000] text-[8px] font-black text-[#E16E0A] leading-none font-sans select-none">RUST</div>
-  ),
-  cpp: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#00599C] text-[8px] font-black text-white leading-none font-sans select-none">C++</div>
-  ),
-  csharp: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#178600] text-[8px] font-black text-white leading-none font-sans select-none">C#</div>
-  ),
-  ruby: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#CC342D] text-[8px] font-black text-white leading-none font-sans select-none">RB</div>
-  ),
-  php: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#777BB4] text-[8px] font-black text-white leading-none font-sans select-none">PHP</div>
-  ),
-  laravel: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#FF2D20] text-[8px] font-black text-white leading-none font-sans select-none">LVR</div>
-  ),
-  vue: (
-    <svg viewBox="0 0 256 221" className="h-3.5 w-3.5" fill="none">
-      <path d="M204.8 0H256L128 220.8L0 0h51.2L128 132.48L204.8 0z" fill="#41B883" />
-      <path d="M51.2 0H92.2L128 61.4L163.8 0h41L128 132.5L51.2 0z" fill="#35495E" />
-    </svg>
-  ),
-  angular: (
-    <svg viewBox="0 0 250 250" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#DD0031' }}>
-      <polygon points="125,30 125,30 125,30 31.9,63.2 46.1,186.3 125,230 125,230 125,230 203.9,186.3 218.1,63.2" />
-      <path d="M125,52.1L66.8,182.6h21.7l11.7-29.2h50.7l11.7,29.2h21.7L125,52.1z M113.8,125.1l11.2-27.9l11.2,27.9H113.8z" fill="#FFF" />
-    </svg>
-  ),
-  svelte: (
-    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="#FF3E00" strokeWidth="2.5">
-      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z" />
-    </svg>
-  ),
-  nestjs: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#E0234E] text-[8px] font-black text-white leading-none font-sans select-none">NST</div>
-  ),
-  mysql: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#4479A1] text-[8px] font-black text-white leading-none font-sans select-none">SQL</div>
-  ),
-  redis: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#DC382D] text-[8px] font-black text-white leading-none font-sans select-none">RDS</div>
-  ),
-  sqlite: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#003B57] text-[8px] font-black text-white leading-none font-sans select-none">SQL</div>
-  ),
-  prisma: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#2D3748] text-[8px] font-black text-white leading-none font-sans select-none">PRM</div>
-  ),
-  aws: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#FF9900] text-[8px] font-black text-black leading-none font-sans select-none">AWS</div>
-  ),
-  gcp: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#4285F4] text-[8px] font-black text-white leading-none font-sans select-none">GCP</div>
-  ),
-  vercel: (
-    <svg viewBox="0 0 100 100" className="h-3.5 w-3.5" fill="currentColor" style={{ color: '#000000' }}>
-      <polygon points="50,15 95,85 5,85" />
-    </svg>
-  ),
-  netlify: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#00AD9F] text-[8px] font-black text-white leading-none font-sans select-none">NTF</div>
-  ),
-  kubernetes: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#326CE5] text-[8px] font-black text-white leading-none font-sans select-none">K8S</div>
-  ),
-  jest: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#C21325] text-[8px] font-black text-white leading-none font-sans select-none">JEST</div>
-  ),
-  cypress: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#17202C] text-[8px] font-black text-[#49C39E] leading-none font-sans select-none">CY</div>
-  ),
-  storybook: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#FF4785] text-[8px] font-black text-white leading-none font-sans select-none">SB</div>
-  ),
-  stripe: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#008CFF] text-[8px] font-black text-white leading-none font-sans select-none">STP</div>
-  ),
-  springboot: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#6DB33F] text-[8px] font-black text-white leading-none font-sans select-none">SPG</div>
-  ),
-  django: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#092E20] text-[8px] font-black text-white leading-none font-sans select-none">DJG</div>
-  ),
-  c: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#A8B9CC] text-[8px] font-black text-[#0B1726] leading-none font-sans select-none">C</div>
-  ),
-  supabase: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#3ECF8E] text-[8px] font-black text-[#0B1726] leading-none font-sans select-none">SB</div>
-  ),
-  leaflet: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#199900] text-[8px] font-black text-white leading-none font-sans select-none">LF</div>
-  ),
-  express: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#2B2B2B] text-[8px] font-black text-white leading-none font-sans select-none">EX</div>
-  ),
-  ai: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-gradient-to-br from-[#4285F4] to-[#A855F7] text-[8px] font-black text-white leading-none font-sans select-none">AI</div>
-  ),
-  linux: (
-    <div className="flex h-3.5 w-3.5 items-center justify-center rounded bg-[#1F2937] text-[8px] font-black text-[#FACC15] leading-none font-sans select-none">LNX</div>
   ),
 }
 
-// Synonyms and normalizations map
 const normalizedKeys: Record<string, string> = {
   react: 'react',
   reactjs: 'react',
@@ -260,8 +305,10 @@ const normalizedKeys: Record<string, string> = {
   golang: 'go',
   rust: 'rust',
   cpp: 'cpp',
+  'c++': 'cpp',
   cplusplus: 'cpp',
   csharp: 'csharp',
+  'c#': 'csharp',
   ruby: 'ruby',
   rails: 'ruby',
   php: 'php',
@@ -295,21 +342,49 @@ const normalizedKeys: Record<string, string> = {
   leaflet: 'leaflet',
   express: 'express',
   expressjs: 'express',
-  ai: 'ai',
-  gemini: 'ai',
-  geminiai: 'ai',
-  llm: 'ai',
-  aiengineer: 'ai',
+  ai: 'gemini',
+  gemini: 'gemini',
+  geminiai: 'gemini',
+  aiengineer: 'gemini',
+  llm: 'llm',
+  llms: 'llm',
   linux: 'linux',
-  gtk3: 'linux',
+  gtk: 'gtk',
+  gtk3: 'gtk',
 }
 
-export function getTechIcon(techName: string): React.ReactNode {
-  const normalized = techName.toLowerCase().trim().replace(/[.\s-]/g, '')
-  const resolvedKey = normalizedKeys[normalized] || normalized
-  const icon = techIcons[resolvedKey]
-  if (icon) return icon
+export function normalizeTechKey(techName: string): string {
+  const raw = techName.toLowerCase().trim()
+  const compact = raw.replace(/[.\s-]/g, '')
+  if (normalizedKeys[compact]) {
+    return normalizedKeys[compact]
+  }
 
-  // Custom fallback: general Code icon
-  return <Code className="h-3 w-3 text-surface-400" />
+  // Remove sufixos de versão como "React 19", "Tailwind CSS v4", "Express 5"
+  const withoutVersion = raw
+    .replace(/\bv?\d+(?:\.\d+)*\b/g, '')
+    .trim()
+    .replace(/[.\s-]/g, '')
+  if (withoutVersion && normalizedKeys[withoutVersion]) {
+    return normalizedKeys[withoutVersion]
+  }
+
+  // Correspondência para nomes compostos (ex.: "Upstash Redis", "Google Gemini")
+  if (compact.includes('redis')) return 'redis'
+  if (compact.includes('gemini')) return 'gemini'
+  if (compact.includes('postgres')) return 'postgresql'
+  if (compact.includes('tailwind')) return 'tailwind'
+
+  return withoutVersion || compact
+}
+
+export function getTechIcon(
+  techName: string,
+  className = 'h-4 w-4',
+): React.ReactNode {
+  const resolvedKey = normalizeTechKey(techName)
+  const builder = techIconBuilders[resolvedKey]
+  if (builder) return builder(className)
+
+  return <Code className={`${className} shrink-0 text-surface-400`} />
 }

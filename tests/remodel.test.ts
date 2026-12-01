@@ -103,4 +103,40 @@ describe('Portfolio Remodel & Cross-Browser Resume Verification', () => {
       'Navbar deve incluir botão para alternar idioma PT/EN',
     )
   })
+
+  it('5. Ícones de tecnologia usam logotipos reais em public/icons/tech/ sem quadradinhos improvisados', () => {
+    const techIconsTsx = fs.readFileSync(
+      path.join(rootDir, 'src/utils/techIcons.tsx'),
+      'utf-8',
+    )
+
+    // Garante remoção de quadradinhos de texto genéricos
+    for (const forbidden of ['>CSS</div>', '>HTML</div>', '>GO</div>', '>JAVA</div>']) {
+      assert.strictEqual(
+        techIconsTsx.includes(forbidden),
+        false,
+        `techIcons.tsx não deve conter badge improvisado ${forbidden}`,
+      )
+    }
+
+    // Valida que todos os SVGs locais referenciados via svgAsset existem e não estão vazios
+    const assetMatches = Array.from(
+      techIconsTsx.matchAll(/svgAsset\('([a-z0-9-]+)'/g),
+    )
+    assert.ok(assetMatches.length >= 40, 'Deve referenciar os SVGs oficiais do Devicon')
+    for (const match of assetMatches) {
+      const slug = match[1]
+      const svgPath = path.join(rootDir, 'public/icons/tech', `${slug}.svg`)
+      assert.ok(fs.existsSync(svgPath), `Arquivo SVG oficial ausente: ${svgPath}`)
+      const content = fs.readFileSync(svgPath, 'utf-8')
+      assert.ok(content.includes('<svg'), `Arquivo SVG inválido: ${svgPath}`)
+    }
+
+    // Verifica resolução de tags da captura de tela e tags versionadas
+    assert.ok(techIconsTsx.includes("css3: 'css'"), 'CSS3 deve resolver para ícone css')
+    assert.ok(
+      techIconsTsx.includes('withoutVersion'),
+      'normalizeTechKey deve tratar tags versionadas como React 19',
+    )
+  })
 })

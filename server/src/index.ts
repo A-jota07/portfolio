@@ -108,6 +108,7 @@ app.use((_req, res) => {
 })
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  void _next
   console.error('Unhandled internal error:', err)
   res.status(500).json({
     error: 'Ocorreu um erro interno no servidor ao processar a requisição.',

@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/Button'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { useLanguage } from '@/hooks/useLanguage'
+import { getTechIcon } from '@/utils/techIcons'
 import {
   createPdfObjectUrl,
   downloadPdfFile,
@@ -283,9 +284,17 @@ export function ResumePage() {
                   <p className="mt-1 text-xs leading-relaxed text-surface-600">
                     {track.summary}
                   </p>
-                  <p className="mt-2 font-mono text-[11px] text-accent-400">
-                    {track.stack.join(' · ')}
-                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {track.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="inline-flex items-center gap-1 rounded-md border border-surface-200 bg-surface-50/80 px-2 py-0.5 font-mono text-[10px] text-surface-700"
+                      >
+                        {getTechIcon(tech)}
+                        <span>{tech}</span>
+                      </span>
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
@@ -313,10 +322,18 @@ export function ResumePage() {
                   <p className="mt-1.5 text-xs leading-relaxed text-surface-600 sm:text-sm">
                     {item.story}
                   </p>
-                  <div className="mt-2.5 flex flex-wrap items-center gap-3 font-mono text-[11px]">
-                    <span className="text-surface-500">
-                      Stack: {item.tags.join(', ')}
-                    </span>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1 rounded-md border border-surface-200 bg-surface-50/80 px-2 py-0.5 text-[10px] text-surface-700"
+                        >
+                          {getTechIcon(tag)}
+                          <span>{tag}</span>
+                        </span>
+                      ))}
+                    </div>
                     <a
                       href={item.repoUrl}
                       target="_blank"

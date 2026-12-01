@@ -6,6 +6,6 @@ interface TechIconProps {
   className?: string
 }
 
-export function TechIcon({ name }: TechIconProps): React.ReactNode {
-  return getTechIcon(name)
+export function TechIcon({ name, className }: TechIconProps): React.ReactNode {
+  return getTechIcon(name, className)
 }
