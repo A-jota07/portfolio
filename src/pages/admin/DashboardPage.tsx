@@ -4,6 +4,7 @@ import { useProjects } from '@/hooks/useProjects'
 import { useToast } from '@/hooks/useToast'
 import { ProjectList } from '@/components/admin/ProjectList'
 import { ResumeManagerCard } from '@/components/admin/ResumeManagerCard'
+import { LearningTrailManagerCard } from '@/components/admin/LearningTrailManagerCard'
 import { Button } from '@/components/ui/Button'
 
 export function DashboardPage() {
@@ -76,6 +77,7 @@ export function DashboardPage() {
         </div>
       </div>
       <ResumeManagerCard />
+      <LearningTrailManagerCard />
       <ProjectList
         projects={projects}
         onDelete={(id) => {

@@ -9,6 +9,7 @@ import { authRouter } from './routes/auth.routes.js'
 import { adminRouter } from './routes/admin.routes.js'
 import { uploadRouter } from './routes/upload.routes.js'
 import { projectsRouter } from './routes/projects.routes.js'
+import { learningTrailRouter } from './routes/learningTrail.routes.js'
 import { isServerSupabaseConfigured } from './services/projects.service.js'
 
 const app = express()
@@ -100,6 +101,7 @@ app.get('/health', (_req, res) => {
 app.use('/api', globalApiLimiter)
 app.use(['/api/auth', '/auth'], authRouter)
 app.use(['/api/projects', '/projects'], projectsRouter)
+app.use(['/api/learning-trail', '/learning-trail'], learningTrailRouter)
 app.use(['/api/admin', '/admin'], adminRouter)
 app.use(['/api/upload', '/upload'], uploadRouter)
 

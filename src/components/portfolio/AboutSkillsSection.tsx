@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
+  ArrowRight,
   BookOpen,
   Briefcase,
   Cpu,
   ExternalLink,
+  FileCode2,
+  FolderGit2,
   GitBranch,
   GraduationCap,
   Layers,
@@ -14,9 +18,44 @@ import {
 } from 'lucide-react'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Card } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
 import { getTechIcon } from '@/utils/techIcons'
 import { useLanguage } from '@/hooks/useLanguage'
 import type { LearningTrailItem } from '@/data/profile'
+import type { Project } from '@/types/project'
+import {
+  fetchLearningTrail,
+  LEARNING_TRAIL_UPDATED_EVENT,
+} from '@/services/learningTrailService'
+import { translateDynamicText } from '@/services/autoTranslateService'
+
+function normalizeRepoUrl(url?: string): string {
+  return (url || '')
+    .trim()
+    .toLowerCase()
+    .replace(/\.git$/i, '')
+    .replace(/\/+$/, '')
+}
+
+function findMatchingCaseSlug(
+  item: LearningTrailItem,
+  projects: Project[],
+): string | undefined {
+  if (projects.length === 0) return undefined
+  const itemRepo = normalizeRepoUrl(item.repoUrl)
+  const itemSecondary = normalizeRepoUrl(item.secondaryRepoUrl)
+  const repoName = itemRepo.split('/').pop() || ''
+
+  const found = projects.find((p) => {
+    const pRepo = normalizeRepoUrl(p.repositoryUrl)
+    if (pRepo && (pRepo === itemRepo || (itemSecondary && pRepo === itemSecondary))) {
+      return true
+    }
+    return p.slug === item.id || (repoName !== '' && p.slug === repoName)
+  })
+
+  return found?.slug
+}
 
 function GithubMiniIcon() {
   return (
@@ -33,6 +72,8 @@ function LearningTrailCard({
   learningsLabel,
   viewRepoLabel,
   viewLiveLabel,
+  caseSlug,
+  readCaseLabel,
 }: {
   item: LearningTrailItem
   index: number
@@ -40,6 +81,8 @@ function LearningTrailCard({
   learningsLabel: string
   viewRepoLabel: string
   viewLiveLabel: string
+  caseSlug?: string
+  readCaseLabel: string
 }) {
   return (
     <motion.div
@@ -122,7 +165,7 @@ function LearningTrailCard({
           </ul>
         </div>
 
-        {/* Rodapé: Stack & Links GitHub / Demo */}
+        {/* Rodapé: Stack & Links GitHub / Demo / Case */}
         <div className="mt-5 flex flex-col justify-between gap-4 border-t border-surface-200/70 pt-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap gap-1.5">
             {item.tags.map((tag) => (
@@ -137,6 +180,16 @@ function LearningTrailCard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {caseSlug && (
+              <Link
+                to={`/portfolio/${caseSlug}`}
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-accent-400/40 bg-accent-500/10 px-3 py-1.5 font-mono text-xs font-medium text-accent-400 transition-colors hover:border-accent-400 hover:bg-accent-500/20"
+              >
+                <FileCode2 className="h-3.5 w-3.5" />
+                <span>{readCaseLabel}</span>
+              </Link>
+            )}
+
             <a
               href={item.repoUrl}
               target="_blank"
@@ -179,22 +232,89 @@ function LearningTrailCard({
   )
 }
 
-export function AboutSkillsSection() {
-  const { profile, t } = useLanguage()
+interface AboutSkillsSectionProps {
+  publishedProjects?: Project[]
+}
+
+export function AboutSkillsSection({
+  publishedProjects = [],
+}: AboutSkillsSectionProps) {
+  const { language, profile, t } = useLanguage()
   const prefersReducedMotion = Boolean(useReducedMotion())
   const [selectedTrack, setSelectedTrack] = useState<string>('ALL')
+  const [customTrail, setCustomTrail] = useState<LearningTrailItem[] | null>(null)
+  const [translatedCustomTrail, setTranslatedCustomTrail] = useState<
+    LearningTrailItem[] | null
+  >(null)
+
+  useEffect(() => {
+    let active = true
+    void fetchLearningTrail().then((remote) => {
+      if (active && remote && remote.length > 0) {
+        setCustomTrail(remote)
+      }
+    })
+
+    const handleTrailUpdate = (event: Event) => {
+      const custom = event as CustomEvent<LearningTrailItem[]>
+      if (Array.isArray(custom.detail) && custom.detail.length > 0) {
+        setCustomTrail(custom.detail)
+      }
+    }
+    window.addEventListener(LEARNING_TRAIL_UPDATED_EVENT, handleTrailUpdate)
+    return () => {
+      active = false
+      window.removeEventListener(LEARNING_TRAIL_UPDATED_EVENT, handleTrailUpdate)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!customTrail || language === 'pt') {
+      setTranslatedCustomTrail(null)
+      return
+    }
+
+    let active = true
+    void Promise.all(
+      customTrail.map(async (item) => {
+        const [title, subtitle, story, originLabel, learnings] = await Promise.all([
+          translateDynamicText(item.title, language),
+          translateDynamicText(item.subtitle, language),
+          translateDynamicText(item.story, language),
+          translateDynamicText(item.originLabel, language),
+          Promise.all(item.learnings.map((l) => translateDynamicText(l, language))),
+        ])
+        return { ...item, title, subtitle, story, originLabel, learnings }
+      }),
+    ).then((translated) => {
+      if (active) setTranslatedCustomTrail(translated)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [customTrail, language])
+
+  const effectiveTrail = useMemo(() => {
+    if (customTrail && customTrail.length > 0) {
+      return language === 'en' && translatedCustomTrail
+        ? translatedCustomTrail
+        : customTrail
+    }
+    return profile.learningTrail
+  }, [customTrail, translatedCustomTrail, language, profile.learningTrail])
 
   const trackFilters = useMemo(() => {
     const uniqueTracks = Array.from(
-      new Set(profile.learningTrail.map((item) => item.track)),
+      new Set(effectiveTrail.map((item) => item.track)),
     )
     return ['ALL', ...uniqueTracks]
-  }, [profile.learningTrail])
+  }, [effectiveTrail])
 
   const filteredTrail = useMemo(() => {
-    if (selectedTrack === 'ALL') return profile.learningTrail
-    return profile.learningTrail.filter((item) => item.track === selectedTrack)
-  }, [profile.learningTrail, selectedTrack])
+    if (selectedTrack === 'ALL') return effectiveTrail
+    return effectiveTrail.filter((item) => item.track === selectedTrack)
+  }, [effectiveTrail, selectedTrack])
 
   return (
     <>
@@ -347,7 +467,65 @@ export function AboutSkillsSection() {
         </div>
       </section>
 
-      {/* SEÇÃO 2: TRILHA DE APRENDIZADO & HISTÓRIA EM PROJETOS */}
+      {/* SEÇÃO 2: TRAJETÓRIA & FORMAÇÃO (ACIMA DA TRILHA DE APRENDIZADO) */}
+      <section
+        id="trajetoria"
+        data-section="trajetoria"
+        className="border-b border-surface-200/60 px-4 py-16 sm:px-6 md:py-20"
+      >
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            codeComment={t.about.trajectoryComment}
+            title={t.about.trajectoryTitle}
+            subtitle={t.about.trajectorySubtitle}
+          />
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {profile.timeline.map((item, index) => (
+              <Card key={item.role} className="p-6 sm:p-8">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-400/30 bg-accent-500/10 px-3 py-1 font-mono text-xs font-semibold text-accent-400">
+                    {index === 0 ? (
+                      <Briefcase className="h-3.5 w-3.5" />
+                    ) : (
+                      <Cpu className="h-3.5 w-3.5" />
+                    )}
+                    <span>{item.period}</span>
+                  </span>
+                  <span className="font-mono text-xs text-surface-400">
+                    {item.location}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-lg font-bold text-surface-900 sm:text-xl">
+                  {item.role}
+                </h3>
+                <p className="mt-1 font-mono text-xs font-medium text-accent-400">
+                  {item.organization}
+                </p>
+
+                <p className="mt-3 text-sm leading-relaxed text-surface-600">
+                  {item.description}
+                </p>
+
+                <ul className="mt-4 space-y-2 border-t border-surface-200/70 pt-4">
+                  {item.highlights.map((highlight) => (
+                    <li
+                      key={highlight}
+                      className="flex items-start gap-2 text-xs leading-relaxed text-surface-500 sm:text-sm"
+                    >
+                      <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-accent-400" />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SEÇÃO 3: TRILHA DE APRENDIZADO & HISTÓRIA EM PROJETOS (UNIFICADA) */}
       <section
         id="trilha"
         data-section="trilha"
@@ -413,68 +591,32 @@ export function AboutSkillsSection() {
                   learningsLabel={t.about.learningsLabel}
                   viewRepoLabel={t.about.viewRepo}
                   viewLiveLabel={t.about.viewLive}
+                  caseSlug={findMatchingCaseSlug(item, publishedProjects)}
+                  readCaseLabel={t.projectCard.readCase}
                 />
               ))}
             </AnimatePresence>
           </div>
-        </div>
-      </section>
 
-      {/* SEÇÃO 3: TRAJETÓRIA & FORMAÇÃO */}
-      <section
-        id="trajetoria"
-        data-section="trajetoria"
-        className="border-b border-surface-200/60 px-4 py-16 sm:px-6 md:py-20"
-      >
-        <div className="mx-auto max-w-6xl">
-          <SectionHeading
-            codeComment={t.about.trajectoryComment}
-            title={t.about.trajectoryTitle}
-            subtitle={t.about.trajectorySubtitle}
-          />
-
-          <div className="grid gap-6 md:grid-cols-2">
-            {profile.timeline.map((item, index) => (
-              <Card key={item.role} className="p-6 sm:p-8">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-400/30 bg-accent-500/10 px-3 py-1 font-mono text-xs font-semibold text-accent-400">
-                    {index === 0 ? (
-                      <Briefcase className="h-3.5 w-3.5" />
-                    ) : (
-                      <Cpu className="h-3.5 w-3.5" />
-                    )}
-                    <span>{item.period}</span>
-                  </span>
-                  <span className="font-mono text-xs text-surface-400">
-                    {item.location}
-                  </span>
-                </div>
-
-                <h3 className="font-display text-lg font-bold text-surface-900 sm:text-xl">
-                  {item.role}
-                </h3>
-                <p className="mt-1 font-mono text-xs font-medium text-accent-400">
-                  {item.organization}
-                </p>
-
-                <p className="mt-3 text-sm leading-relaxed text-surface-600">
-                  {item.description}
-                </p>
-
-                <ul className="mt-4 space-y-2 border-t border-surface-200/70 pt-4">
-                  {item.highlights.map((highlight) => (
-                    <li
-                      key={highlight}
-                      className="flex items-start gap-2 text-xs leading-relaxed text-surface-500 sm:text-sm"
-                    >
-                      <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-accent-400" />
-                      <span>{highlight}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
+          {/* Acesso ao catálogo completo de cases técnicos em Markdown */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.45 }}
+            className="mt-12 flex justify-center"
+          >
+            <Link to="/portfolio">
+              <Button variant="secondary">
+                <FolderGit2 className="h-4 w-4 text-accent-400" />
+                <span>
+                  {t.home.viewFullCatalog}
+                  {publishedProjects.length > 0 ? ` (${publishedProjects.length})` : ''}
+                </span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </motion.div>
         </div>
       </section>
     </>

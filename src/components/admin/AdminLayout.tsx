@@ -17,8 +17,8 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen bg-gradient-calm text-surface-800">
       <header className="sticky top-0 z-40 border-b border-surface-200/80 bg-surface-50/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-4 sm:gap-6">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:gap-4 sm:px-6">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-6">
             <Link
               to="/admin"
               className="inline-flex items-center gap-2 font-mono text-sm font-bold text-surface-900"

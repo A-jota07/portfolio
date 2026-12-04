@@ -139,4 +139,56 @@ describe('Portfolio Remodel & Cross-Browser Resume Verification', () => {
       'normalizeTechKey deve tratar tags versionadas como React 19',
     )
   })
+
+  it('6. Posiciona Trajetória & Formação acima de Trilha de Aprendizado e remove seção redundante da Home', () => {
+    const aboutSection = fs.readFileSync(
+      path.join(rootDir, 'src/components/portfolio/AboutSkillsSection.tsx'),
+      'utf-8',
+    )
+    const homePage = fs.readFileSync(
+      path.join(rootDir, 'src/pages/HomePage.tsx'),
+      'utf-8',
+    )
+
+    const trajIndex = aboutSection.indexOf('id="trajetoria"')
+    const trilhaIndex = aboutSection.indexOf('id="trilha"')
+    assert.ok(trajIndex > 0 && trilhaIndex > 0, 'Ambas seções devem existir')
+    assert.ok(
+      trajIndex < trilhaIndex,
+      'Trajetória & Formação deve aparecer acima da Trilha de Aprendizado',
+    )
+    assert.strictEqual(
+      homePage.includes('id="projetos"'),
+      false,
+      'HomePage não deve duplicar a seção de projetos quando há a trilha unificada',
+    )
+  })
+
+  it('7. Admin permite gerenciar Trilha de Aprendizado com sincronização Backend + Supabase', () => {
+    const dashboard = fs.readFileSync(
+      path.join(rootDir, 'src/pages/admin/DashboardPage.tsx'),
+      'utf-8',
+    )
+    const serverIndex = fs.readFileSync(
+      path.join(rootDir, 'server/src/index.ts'),
+      'utf-8',
+    )
+    const projectService = fs.readFileSync(
+      path.join(rootDir, 'src/services/projectService.ts'),
+      'utf-8',
+    )
+
+    assert.ok(
+      dashboard.includes('LearningTrailManagerCard'),
+      'DashboardPage deve incluir LearningTrailManagerCard',
+    )
+    assert.ok(
+      serverIndex.includes('/api/learning-trail'),
+      'Servidor deve expor /api/learning-trail',
+    )
+    assert.ok(
+      projectService.includes('__SYSTEM_LEARNING_TRAIL__'),
+      'projectService deve filtrar o sentinela __SYSTEM_LEARNING_TRAIL__',
+    )
+  })
 })

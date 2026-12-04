@@ -11,12 +11,15 @@ const API_PROJECTS = `${BASE_URL}/api/projects`
 
 export const SYSTEM_RESUME_CATEGORY = '__system_resume__'
 export const SYSTEM_RESUME_TITLE = '__SYSTEM_RESUME_CONFIG__'
+export const SYSTEM_TRAIL_CATEGORY = '__system_learning_trail__'
+export const SYSTEM_TRAIL_TITLE = '__SYSTEM_LEARNING_TRAIL__'
 
 const LEGACY_SEED_SLUGS = new Set([
   'dashboard-analytics',
   'ecommerce-minimal',
   'design-system',
   'system-resume-config',
+  'system-learning-trail',
 ])
 
 function filterOutLegacySeeds(projects: Project[]): Project[] {
@@ -24,6 +27,7 @@ function filterOutLegacySeeds(projects: Project[]): Project[] {
     (p) =>
       !LEGACY_SEED_SLUGS.has(p.slug) &&
       p.title !== SYSTEM_RESUME_TITLE &&
+      p.title !== SYSTEM_TRAIL_TITLE &&
       !p.tags.includes('__system__') &&
       !(p.id === '1' || p.id === '2' || p.id === '3'),
   )
@@ -139,6 +143,8 @@ export async function fetchRemoteProjects(): Promise<{
         .select('*')
         .neq('category', SYSTEM_RESUME_CATEGORY)
         .neq('title', SYSTEM_RESUME_TITLE)
+        .neq('category', SYSTEM_TRAIL_CATEGORY)
+        .neq('title', SYSTEM_TRAIL_TITLE)
         .order('created_at', { ascending: false })
 
       if (!error && Array.isArray(data)) {
