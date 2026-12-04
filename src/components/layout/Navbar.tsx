@@ -13,7 +13,6 @@ import {
   Palette,
   ShieldCheck,
   Sun,
-  Terminal,
   X,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
@@ -96,32 +95,32 @@ export function Navbar() {
         aria-label="IDE Navigation"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6"
       >
-        {/* Identidade Terminal + Breadcrumb */}
-        <div className="flex min-w-0 items-center gap-3">
-          <Link
-            to="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="group flex shrink-0 items-center gap-2 rounded-xl border border-surface-200 bg-surface-100/80 px-2.5 py-1.5 transition-colors hover:border-accent-400/50 sm:gap-2.5 sm:px-3"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-gradient text-white shadow-sm">
-              <Terminal className="h-3.5 w-3.5" />
-            </span>
-            <span className="font-mono text-xs font-bold tracking-tight text-surface-900 sm:text-sm">
-              alexandre<span className="text-accent-400">.dev</span>
-            </span>
-          </Link>
-
-          <div
-            className="hidden items-center gap-1.5 truncate rounded-lg border border-surface-200/60 bg-surface-100/40 px-2.5 py-1 font-mono text-xs text-surface-500 xl:flex"
-            title={breadcrumb}
-          >
-            <span className="text-accent-400">&gt;</span>
-            <span className="truncate">{breadcrumb}</span>
-          </div>
-        </div>
+        {/* Identidade da Marca com Logo Dinâmica */}
+        <Link
+          to="/"
+          onClick={() => setMobileMenuOpen(false)}
+          className="group flex shrink-0 items-center gap-2.5 rounded-xl border border-surface-200 bg-surface-100/80 px-2.5 py-1.5 transition-colors hover:border-accent-400/50 sm:px-3"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-gradient text-white shadow-sm">
+            <svg
+              viewBox="0 0 32 32"
+              className="h-4 w-4"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M16 6L7.5 26H11.6L13.4 21.4H18.6L20.4 26H24.5L16 6ZM14.65 18.2L16 14.5L17.35 18.2H14.65Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <span className="whitespace-nowrap font-mono text-xs font-bold tracking-tight text-surface-900 sm:text-sm">
+            alexandre<span className="text-accent-400">.dev</span>
+          </span>
+        </Link>
 
         {/* Abas de arquivo estilo IDE (Desktop) */}
-        <ul className="hidden items-center gap-1 rounded-xl border border-surface-200/80 bg-surface-100/60 p-1 lg:flex">
+        <ul className="hidden shrink-0 items-center gap-0.5 rounded-xl border border-surface-200/80 bg-surface-100/60 p-1 lg:flex">
           {navTabs.map((tab) => {
             const Icon = tab.icon
             const isTabActive =
@@ -133,7 +132,7 @@ export function Navbar() {
               <li key={tab.to} className="relative">
                 <NavLink
                   to={tab.to}
-                  className={`relative z-10 flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors duration-200 ${
+                  className={`relative z-10 flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-mono text-xs font-medium transition-colors duration-200 xl:px-3 ${
                     isTabActive
                       ? 'text-surface-900'
                       : 'text-surface-500 hover:text-surface-800'
@@ -147,14 +146,14 @@ export function Navbar() {
                     />
                   )}
                   <Icon
-                    className={`h-3.5 w-3.5 ${
+                    className={`h-3.5 w-3.5 shrink-0 ${
                       isTabActive ? 'text-accent-400' : 'text-surface-400'
                     }`}
                   />
                   <span>{tab.label}</span>
                   {isTabActive && (
                     <span
-                      className="h-1.5 w-1.5 rounded-full bg-accent-400"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-400"
                       aria-hidden="true"
                     />
                   )}
@@ -167,9 +166,9 @@ export function Navbar() {
             <li>
               <NavLink
                 to="/admin"
-                className="ml-1 flex items-center gap-1.5 rounded-lg border border-accent-400/30 bg-accent-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-accent-400 transition-colors hover:bg-accent-500/20"
+                className="ml-0.5 flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-accent-400/30 bg-accent-500/10 px-2.5 py-1.5 font-mono text-xs font-semibold text-accent-400 transition-colors hover:bg-accent-500/20"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 <span>_admin</span>
               </NavLink>
             </li>
@@ -184,11 +183,11 @@ export function Navbar() {
             onClick={toggleLanguage}
             title={t.nav.switchLanguageTitle}
             aria-label={t.nav.switchLanguageAria}
-            className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-accent-400/35 bg-accent-500/10 px-2.5 py-1.5 font-mono text-xs font-bold text-accent-400 transition-colors hover:border-accent-400 hover:bg-accent-500/20 cursor-pointer sm:px-3"
+            className="flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-accent-400/35 bg-accent-500/10 px-2.5 py-1.5 font-mono text-xs font-bold text-accent-400 transition-colors hover:border-accent-400 hover:bg-accent-500/20 cursor-pointer"
           >
             <Languages className="h-3.5 w-3.5 shrink-0" />
             <span>{language.toUpperCase()}</span>
-            <span className="hidden text-[10px] font-normal text-surface-500 sm:inline">
+            <span className="hidden text-[10px] font-normal text-surface-500 xl:inline">
               → {t.nav.switchLanguageLabel}
             </span>
           </button>
@@ -197,10 +196,10 @@ export function Navbar() {
             type="button"
             onClick={openCommandPalette}
             aria-label={t.nav.openPaletteAria}
-            className="hidden min-h-[40px] items-center gap-2 rounded-xl border border-surface-200 bg-surface-100/80 px-3 py-1.5 font-mono text-xs text-surface-600 transition-colors hover:border-accent-400/50 hover:text-surface-900 cursor-pointer sm:flex"
+            className="hidden min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-surface-200 bg-surface-100/80 px-2.5 py-1.5 font-mono text-xs text-surface-600 transition-colors hover:border-accent-400/50 hover:text-surface-900 cursor-pointer sm:flex xl:px-3"
           >
-            <Command className="h-3.5 w-3.5 text-accent-400" />
-            <span className="hidden md:inline">{t.nav.commands}</span>
+            <Command className="h-3.5 w-3.5 shrink-0 text-accent-400" />
+            <span className="hidden xl:inline">{t.nav.commands}</span>
             <kbd className="hidden rounded border border-surface-300 bg-surface-50 px-1.5 py-0.5 text-[10px] font-semibold text-surface-500 md:inline-block">
               Ctrl K
             </kbd>
